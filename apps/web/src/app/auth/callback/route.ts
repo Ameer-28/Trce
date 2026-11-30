@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
+import type { UserRole } from '@trce/shared';
 import { createClient } from '@/lib/supabase/server';
 import { env } from '@/lib/env';
+import { getSafeRedirect } from '@/lib/roles';
 
 function isSafeRedirectPath(target: string | null): target is string {
   return Boolean(
@@ -12,11 +14,15 @@ function isSafeRedirectPath(target: string | null): target is string {
   );
 }
 
+function isPlaceholderDisplayName(name: string | null | undefined): boolean {
+  const trimmed = (name ?? '').trim();
+  return trimmed.length < 2 || trimmed.toLowerCase() === 'pengguna';
+}
+
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
   const rawRedirect = searchParams.get('redirect');
-  const redirectPath = isSafeRedirectPath(rawRedirect) ? rawRedirect : '/wardrobe';
   const requestedGoogleName = searchParams.get('google_name')?.trim() || '';
 
   if (code) {
@@ -24,36 +30,66 @@ export async function GET(request: Request) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error && data.session) {
       const authUser = data.user;
-      const metaDisplayName =
-        (typeof authUser?.user_metadata?.display_name === 'string' &&
-          authUser.user_metadata.display_name.trim()) ||
-        (typeof authUser?.user_metadata?.full_name === 'string' &&
-          authUser.user_metadata.full_name.trim()) ||
-        (typeof authUser?.user_metadata?.name === 'string' && authUser.user_metadata.name.trim()) ||
-        '';
+      const accessToken = data.session.access_token;
 
-      const chosenName = requestedGoogleName.length >= 2 ? requestedGoogleName : metaDisplayName;
-
-      if (chosenName.length >= 2) {
-        try {
-          await supabase.auth.updateUser({
-            data: { display_name: chosenName.slice(0, 50) },
-          });
-        } catch {
-          // Non-fatal: continue persisting via API
+      let existingDisplayName = '';
+      let userRole: UserRole = 'consumer';
+      try {
+        const meRes = await fetch(`${env.NEXT_PUBLIC_API_URL}/v1/me`, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+          cache: 'no-store',
+        });
+        if (meRes.ok) {
+          const meJson = (await meRes.json()) as {
+            data?: { display_name?: string | null; role?: UserRole };
+          };
+          existingDisplayName = meJson.data?.display_name?.trim() || '';
+          if (meJson.data?.role) {
+            userRole = meJson.data.role;
+          }
         }
+      } catch {
+        // Fallback to metadata when profile lookup fails
+      }
 
-        try {
-          await fetch(`${env.NEXT_PUBLIC_API_URL}/v1/me`, {
-            method: 'PATCH',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${data.session.access_token}`,
-            },
-            body: JSON.stringify({ display_name: chosenName.slice(0, 50) }),
-          });
-        } catch {
-          // Fallback onboarding modal in shell will prompt user if profile still shows 'Pengguna'
+      const hasExistingRealName = !isPlaceholderDisplayName(existingDisplayName);
+
+      let finalDisplayName = existingDisplayName;
+      if (!hasExistingRealName) {
+        const metaDisplayName =
+          (typeof authUser?.user_metadata?.display_name === 'string' &&
+            authUser.user_metadata.display_name.trim()) ||
+          (typeof authUser?.user_metadata?.full_name === 'string' &&
+            authUser.user_metadata.full_name.trim()) ||
+          (typeof authUser?.user_metadata?.name === 'string' &&
+            authUser.user_metadata.name.trim()) ||
+          '';
+
+        const chosenName =
+          requestedGoogleName.length >= 2 ? requestedGoogleName : metaDisplayName;
+
+        if (!isPlaceholderDisplayName(chosenName)) {
+          finalDisplayName = chosenName.slice(0, 50);
+          try {
+            await supabase.auth.updateUser({
+              data: { display_name: finalDisplayName },
+            });
+          } catch {
+            // Non-fatal: continue persisting via API
+          }
+
+          try {
+            await fetch(`${env.NEXT_PUBLIC_API_URL}/v1/me`, {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${accessToken}`,
+              },
+              body: JSON.stringify({ display_name: finalDisplayName }),
+            });
+          } catch {
+            // Fallback onboarding modal in shell will prompt user if profile still shows 'Pengguna'
+          }
         }
       }
 
@@ -65,8 +101,12 @@ export async function GET(request: Request) {
           ? `https://${forwardedHost}`
           : origin;
 
-      const destUrl = new URL(redirectPath, finalOrigin);
-      if (chosenName.length < 2) {
+      const safeTarget = isSafeRedirectPath(rawRedirect)
+        ? getSafeRedirect(userRole, rawRedirect)
+        : getSafeRedirect(userRole, null);
+
+      const destUrl = new URL(safeTarget, finalOrigin);
+      if (isPlaceholderDisplayName(finalDisplayName)) {
         destUrl.searchParams.set('complete_profile', '1');
       }
 

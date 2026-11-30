@@ -97,9 +97,9 @@ describe('roles.ts — Sistem Otorisasi & Navigasi Peran (F-075)', () => {
       expect(canAccess('collector', 'admin')).toBe(false);
     });
 
-    it('mengizinkan admin di semua area', () => {
-      expect(canAccess('admin', 'consumer')).toBe(true);
-      expect(canAccess('admin', 'collector')).toBe(true);
+    it('hanya mengizinkan admin di area admin (tanpa akses lintas peran)', () => {
+      expect(canAccess('admin', 'consumer')).toBe(false);
+      expect(canAccess('admin', 'collector')).toBe(false);
       expect(canAccess('admin', 'admin')).toBe(true);
     });
   });
@@ -167,7 +167,7 @@ describe('roles.ts — Sistem Otorisasi & Navigasi Peran (F-075)', () => {
     it('memvalidasi hak akses switch mode', () => {
       expect(canSwitchToCollector('consumer')).toBe(false);
       expect(canSwitchToCollector('collector')).toBe(true);
-      expect(canSwitchToCollector('admin')).toBe(true);
+      expect(canSwitchToCollector('admin')).toBe(false);
 
       expect(canSwitchToAdmin('consumer')).toBe(false);
       expect(canSwitchToAdmin('collector')).toBe(false);
@@ -180,7 +180,7 @@ describe('roles.ts — Sistem Otorisasi & Navigasi Peran (F-075)', () => {
       expect(getPublicNavItems(null).map((i) => i.href)).not.toContain('/recycler');
       expect(getPublicNavItems('consumer').map((i) => i.href)).not.toContain('/recycler');
       expect(getPublicNavItems('collector').map((i) => i.href)).toContain('/recycler');
-      expect(getPublicNavItems('admin').map((i) => i.href)).toContain('/recycler');
+      expect(getPublicNavItems('admin').map((i) => i.href)).toContain('/admin/recycler');
     });
 
     it('mengembalikan label CTA portal yang sesuai untuk setiap peran', () => {

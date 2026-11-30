@@ -1,7 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { app } from '../app.js';
+import { brandRepository, DEMO_BRANDS } from '../repositories/brand-repository.js';
 
 describe('B2B Brand Routes (/v1/public/brands/...) (T-205)', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.spyOn(brandRepository, 'findAllBrands').mockResolvedValue(DEMO_BRANDS);
+    vi.spyOn(brandRepository, 'findBrandBySlug').mockImplementation(async (slug) => {
+      return DEMO_BRANDS.find((b) => b.slug === slug.toLowerCase()) ?? null;
+    });
+  });
   describe('GET /v1/public/brands', () => {
     it('returns list of partner brands with circularity metrics', async () => {
       const res = await app.request('/v1/public/brands');

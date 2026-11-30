@@ -188,7 +188,7 @@ describe('SiteHeader Component (T2 · B1)', () => {
     expect(html).toContain('Panel Admin');
     expect(html).toContain('href="/admin/drop-points"');
     expect(html).toContain('Siti Admin');
-    expect(html).toContain('href="/recycler"');
+    expect(html).toContain('href="/admin/recycler"');
   });
 
   it('menyertakan zona pancingan hover, kolom cari paspor, logo tanpa teks samping, tanpa utilitas atas dan tanpa keranjang', () => {

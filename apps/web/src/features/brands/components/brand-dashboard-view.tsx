@@ -4,21 +4,28 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, ExternalLink, Loader2, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  ExternalLink,
+  Loader2,
+  MapPin,
+  Plus,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { resolveRoleScopedHref } from '@/lib/roles';
 import { fetchBrands } from '../api';
+import { AddBrandModal } from './add-brand-modal';
 import { EcoDesignSimulator } from './eco-design-simulator';
 
-const BRAND_KPI_STRIP = [
-  { index: '01.', value: '3 Merek', label: 'Mitra Sirkular Percontohan', accent: 'text-white' },
-  { index: '02.', value: '3.150+ Unit', label: 'Paspor Digital Beredar', accent: 'text-white' },
-  { index: '03.', value: '88%', label: 'Rata-rata Mono-Material', accent: 'text-[#FF7A4D]' },
-  { index: '04.', value: '24.5%', label: 'Tingkat Pengembalian (Take-back)', accent: 'text-white' },
-] as const;
+export interface BrandDashboardViewProps {
+  isAdminMode?: boolean;
+}
 
-export function BrandDashboardView() {
+export function BrandDashboardView({ isAdminMode = false }: BrandDashboardViewProps = {}) {
   const pathname = usePathname();
+  const [isAddModalOpen, setIsAddModalOpen] = React.useState(false);
   const {
     data: brands = [],
     isLoading,
@@ -27,6 +34,43 @@ export function BrandDashboardView() {
     queryKey: ['b2b-brands'],
     queryFn: fetchBrands,
   });
+
+  const totalDpp = brands.reduce((sum, b) => sum + b.dpp_registered_count, 0);
+  const avgMono =
+    brands.length > 0
+      ? Math.round(brands.reduce((sum, b) => sum + b.mono_material_percentage, 0) / brands.length)
+      : 0;
+  const avgTakeBack =
+    brands.length > 0
+      ? (brands.reduce((sum, b) => sum + b.take_back_rate, 0) / brands.length).toFixed(1)
+      : '0.0';
+
+  const kpiStrip = [
+    {
+      index: '01.',
+      value: `${brands.length} Merek`,
+      label: 'Mitra Sirkular Terdaftar',
+      accent: 'text-white',
+    },
+    {
+      index: '02.',
+      value: `${totalDpp.toLocaleString('id-ID')} Unit`,
+      label: 'Paspor Digital Beredar',
+      accent: 'text-white',
+    },
+    {
+      index: '03.',
+      value: `${avgMono}%`,
+      label: 'Rata-rata Mono-Material',
+      accent: 'text-[#FF7A4D]',
+    },
+    {
+      index: '04.',
+      value: `${avgTakeBack}%`,
+      label: 'Tingkat Pengembalian (Take-back)',
+      accent: 'text-white',
+    },
+  ];
 
   return (
     <div className="space-y-10">
@@ -47,27 +91,42 @@ export function BrandDashboardView() {
         </p>
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-4 pt-2">
+          {isAdminMode ? (
+            <button
+              type="button"
+              onClick={() => setIsAddModalOpen(true)}
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0F766E] px-7 py-3.5 text-xs font-bold tracking-widest uppercase text-white hover:bg-[#0B5B55] shadow-md shadow-[#061716]/20 transition-all cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Tambah Mitra Merek</span>
+            </button>
+          ) : (
+            <Link
+              href={resolveRoleScopedHref({ pathname }, 'explore')}
+              className="inline-flex items-center justify-center gap-2 rounded-2xl trce-glass px-6 py-3.5 text-xs font-bold tracking-widest uppercase text-[#061716] hover:border-[#0F766E]/45 transition-all"
+            >
+              <span>Jelajah Pakaian Beredar</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          )}
           <a
             href="#simulator"
-            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0F766E] px-7 py-3.5 text-xs font-bold tracking-widest uppercase text-white hover:bg-[#0B5B55] shadow-md shadow-[#061716]/20 transition-all"
+            className={`inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-xs font-bold tracking-widest uppercase transition-all ${
+              isAdminMode
+                ? 'trce-glass text-[#061716] hover:border-[#0F766E]/45'
+                : 'bg-[#0F766E] text-white hover:bg-[#0B5B55] shadow-md shadow-[#061716]/20'
+            }`}
           >
-            <Sparkles className="w-4 h-4 text-[#E3F3F0]" />
-            <span>Coba Eco-Design Simulator</span>
+            <Sparkles className="w-4 h-4" />
+            <span>Eco-Design Simulator</span>
           </a>
-          <Link
-            href={resolveRoleScopedHref({ pathname }, 'explore')}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl trce-glass px-6 py-3.5 text-xs font-bold tracking-widest uppercase text-[#061716] hover:border-[#0F766E]/45 transition-all"
-          >
-            <span>Jelajah Pakaian Beredar</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
         </div>
       </header>
 
       {/* Dark Space Cadet Glass KPI Strip */}
       <section className="trce-hero-bg text-white border border-[#0F766E]/30 rounded-3xl p-5 sm:p-7 shadow-xl">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          {BRAND_KPI_STRIP.map((kpi) => (
+          {kpiStrip.map((kpi) => (
             <div
               key={kpi.index}
               className="p-4 sm:p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex flex-col justify-between gap-2"
@@ -197,6 +256,10 @@ export function BrandDashboardView() {
       <section id="simulator" className="pt-2">
         <EcoDesignSimulator />
       </section>
+
+      {isAdminMode && (
+        <AddBrandModal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} />
+      )}
     </div>
   );
 }

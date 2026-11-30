@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
@@ -11,7 +10,7 @@ import {
   type RouteType,
   type UserRole,
 } from '@trce/shared';
-import { ArrowLeft, Building2, Loader2, MapPin, Plus, ShieldCheck, Users, X } from 'lucide-react';
+import { Building2, Loader2, MapPin, Plus, ShieldCheck, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -31,7 +30,7 @@ export interface AdminViewProps {
 
 export function AdminView({ initialTab = 'drop-points' }: AdminViewProps = {}) {
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = React.useState<'drop-points' | 'users'>(initialTab);
+  const isDropPoints = initialTab === 'drop-points';
   const [isAddModalOpen, setIsAddModalOpen] = React.useState(false);
 
   // Form states for new drop point
@@ -56,6 +55,7 @@ export function AdminView({ initialTab = 'drop-points' }: AdminViewProps = {}) {
   } = useQuery({
     queryKey: ['admin-drop-points'],
     queryFn: fetchAdminDropPoints,
+    enabled: isDropPoints,
   });
 
   const {
@@ -65,6 +65,7 @@ export function AdminView({ initialTab = 'drop-points' }: AdminViewProps = {}) {
   } = useQuery({
     queryKey: ['admin-users'],
     queryFn: fetchAdminUsers,
+    enabled: !isDropPoints,
   });
 
   const createPointMutation = useMutation({
@@ -153,67 +154,33 @@ export function AdminView({ initialTab = 'drop-points' }: AdminViewProps = {}) {
             </Badge>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-[#061716] uppercase tracking-tight mt-2">
-            Manajemen Titik Kumpul & Peran Pengguna
+            {isDropPoints
+              ? `Manajemen Titik Kumpul (${dropPoints?.length ?? 0})`
+              : `Manajemen Pengguna & Peran (${users?.length ?? 0})`}
           </h1>
           <p className="text-xs sm:text-sm text-[#3D5451] mt-0.5">
-            Kelola operasional titik kumpul tekstil dan delegasikan hak akses collector atau admin.
+            {isDropPoints
+              ? 'Kelola daftar titik kumpul penerima pakaian sirkular, rute yang diterima, dan status operasional.'
+              : 'Daftar pengguna terdaftar. Anda dapat mengubah peran pengguna menjadi Consumer, Collector, atau Admin.'}
           </p>
         </div>
 
-        <Link href="/wardrobe">
-          <Button variant="outline" size="sm" className="gap-1.5 text-xs rounded-xl">
-            <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Lemari
+        {isDropPoints && (
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => setIsAddModalOpen(true)}
+            className="gap-1.5 text-xs bg-[#0F766E] hover:bg-[#0B5B55] text-white font-bold rounded-xl shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Tambah Titik Kumpul</span>
           </Button>
-        </Link>
+        )}
       </div>
 
-      {/* Tabs */}
-      <div className="inline-flex rounded-2xl trce-glass p-1.5 gap-1">
-        <button
-          type="button"
-          onClick={() => setActiveTab('drop-points')}
-          className={`px-4 py-2 text-xs sm:text-sm font-bold flex items-center gap-2 rounded-xl transition-all cursor-pointer ${
-            activeTab === 'drop-points'
-              ? 'bg-[#061716] text-white shadow-sm'
-              : 'text-[#3D5451] hover:text-[#061716]'
-          }`}
-        >
-          <Building2 className="w-4 h-4" />
-          <span>Titik Kumpul ({dropPoints?.length || 0})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('users')}
-          className={`px-4 py-2 text-xs sm:text-sm font-bold flex items-center gap-2 rounded-xl transition-all cursor-pointer ${
-            activeTab === 'users'
-              ? 'bg-[#061716] text-white shadow-sm'
-              : 'text-[#3D5451] hover:text-[#061716]'
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          <span>Pengguna & Peran ({users?.length || 0})</span>
-        </button>
-      </div>
-
-      {/* TAB 1: DROP POINTS */}
-      {activeTab === 'drop-points' && (
+      {/* SECTION 1: DROP POINTS */}
+      {isDropPoints && (
         <div className="space-y-4">
-          <div className="flex flex-wrap justify-between items-center gap-3">
-            <p className="text-xs text-[#3D5451]">
-              Daftar seluruh titik kumpul penerima pakaian sirkular Trce.
-            </p>
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => setIsAddModalOpen(true)}
-              className="gap-1.5 text-xs bg-[#0F766E] hover:bg-[#0B5B55] text-white font-bold rounded-xl"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Tambah Titik Kumpul</span>
-            </Button>
-          </div>
-
           {isLoadingPoints ? (
             <div className="p-12 flex justify-center text-[#3D5451] trce-glass rounded-3xl">
               <Loader2 className="w-6 h-6 animate-spin text-[#061716]" />
@@ -280,14 +247,9 @@ export function AdminView({ initialTab = 'drop-points' }: AdminViewProps = {}) {
         </div>
       )}
 
-      {/* TAB 2: USERS & ROLES */}
-      {activeTab === 'users' && (
+      {/* SECTION 2: USERS & ROLES */}
+      {!isDropPoints && (
         <div className="space-y-4">
-          <p className="text-xs text-[#3D5451]">
-            Daftar pengguna terdaftar. Anda dapat mengubah peran pengguna menjadi Consumer,
-            Collector, atau Admin.
-          </p>
-
           {isLoadingUsers ? (
             <div className="p-12 flex justify-center text-[#3D5451] trce-glass rounded-3xl">
               <Loader2 className="w-6 h-6 animate-spin text-[#061716]" />

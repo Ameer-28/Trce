@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminRepository } from '../repositories/admin-repository.js';
+import { brandRepository } from '../repositories/brand-repository.js';
 import { bearer, createTestApp } from '../test/helpers.js';
 
 describe('Admin Routes (/v1/admin/...) (T-103 · FR-050)', () => {
@@ -115,5 +116,44 @@ describe('Admin Routes (/v1/admin/...) (T-103 · FR-050)', () => {
     const body = await res.json();
     expect(body.data.role).toBe('collector');
     expect(body.message).toContain('collector');
+  });
+
+  it('allows admin to create a new partner brand', async () => {
+    vi.spyOn(brandRepository, 'findBrandBySlug').mockResolvedValueOnce(null);
+    vi.spyOn(brandRepository, 'createBrand').mockResolvedValueOnce({
+      id: 'br_new_1',
+      slug: 'serat-karya',
+      name: 'Serat Karya',
+      tagline: 'Busana Katun Organik Sirkular',
+      description: 'Merek lokal fokus pada 100% serat alami yang mudah didaur ulang.',
+      founded_city: 'Bandung',
+      verified_partner: true,
+      dpp_registered_count: 120,
+      mono_material_percentage: 90,
+      take_back_rate: 20,
+      primary_fiber_class: 'cellulose_pure',
+      sample_garment_codes: ['TR-2K9M4P7V'],
+    });
+
+    const res = await app.request('/v1/admin/brands', {
+      method: 'POST',
+      headers: adminHeaders,
+      body: JSON.stringify({
+        name: 'Serat Karya',
+        tagline: 'Busana Katun Organik Sirkular',
+        description: 'Merek lokal fokus pada 100% serat alami yang mudah didaur ulang.',
+        founded_city: 'Bandung',
+        primary_fiber_class: 'cellulose_pure',
+        mono_material_percentage: 90,
+        take_back_rate: 20,
+        dpp_registered_count: 120,
+        sample_garment_codes: ['TR-2K9M4P7V'],
+      }),
+    });
+
+    expect(res.status).toBe(201);
+    const body = await res.json();
+    expect(body.data.slug).toBe('serat-karya');
+    expect(body.message).toContain('Serat Karya');
   });
 });

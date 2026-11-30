@@ -1,4 +1,6 @@
-import type { BrandPartner } from '@trce/shared';
+import type { BrandPartner, FiberClass } from '@trce/shared';
+import { AppError } from '../lib/errors.js';
+import { supabaseAdmin } from '../lib/supabase.js';
 
 export const DEMO_BRANDS: BrandPartner[] = [
   {
@@ -48,14 +50,101 @@ export const DEMO_BRANDS: BrandPartner[] = [
   },
 ];
 
+export interface CreateBrandPartnerRecord {
+  slug: string;
+  name: string;
+  tagline: string;
+  description: string;
+  founded_city: string;
+  verified_partner: boolean;
+  dpp_registered_count: number;
+  mono_material_percentage: number;
+  take_back_rate: number;
+  primary_fiber_class: FiberClass;
+  sample_garment_codes: string[];
+}
+
+interface BrandPartnerRow {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  description: string;
+  founded_city: string;
+  verified_partner: boolean;
+  dpp_registered_count: number;
+  mono_material_percentage: number;
+  take_back_rate: number;
+  primary_fiber_class: FiberClass;
+  sample_garment_codes: string[];
+}
+
+function mapBrandRow(row: BrandPartnerRow): BrandPartner {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    tagline: row.tagline,
+    description: row.description,
+    founded_city: row.founded_city,
+    verified_partner: row.verified_partner,
+    dpp_registered_count: row.dpp_registered_count,
+    mono_material_percentage: row.mono_material_percentage,
+    take_back_rate: Number(row.take_back_rate),
+    primary_fiber_class: row.primary_fiber_class,
+    sample_garment_codes: row.sample_garment_codes ?? [],
+  };
+}
+
 export class BrandRepository {
   async findAllBrands(): Promise<BrandPartner[]> {
-    return DEMO_BRANDS;
+    const { data, error } = await supabaseAdmin
+      .from('brand_partners')
+      .select(
+        'id, slug, name, tagline, description, founded_city, verified_partner, dpp_registered_count, mono_material_percentage, take_back_rate, primary_fiber_class, sample_garment_codes',
+      )
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      throw new AppError('INTERNAL_ERROR', 500, 'Gagal memuat daftar mitra merek.');
+    }
+
+    return (data ?? []).map((row) => mapBrandRow(row as BrandPartnerRow));
   }
 
   async findBrandBySlug(slug: string): Promise<BrandPartner | null> {
-    const brand = DEMO_BRANDS.find((b) => b.slug.toLowerCase() === slug.toLowerCase());
-    return brand || null;
+    const { data, error } = await supabaseAdmin
+      .from('brand_partners')
+      .select(
+        'id, slug, name, tagline, description, founded_city, verified_partner, dpp_registered_count, mono_material_percentage, take_back_rate, primary_fiber_class, sample_garment_codes',
+      )
+      .eq('slug', slug.toLowerCase())
+      .maybeSingle();
+
+    if (error) {
+      throw new AppError('INTERNAL_ERROR', 500, 'Gagal memuat detail mitra merek.');
+    }
+
+    return data ? mapBrandRow(data as BrandPartnerRow) : null;
+  }
+
+  async createBrand(payload: CreateBrandPartnerRecord): Promise<BrandPartner> {
+    const { data, error } = await supabaseAdmin
+      .from('brand_partners')
+      .insert(payload)
+      .select(
+        'id, slug, name, tagline, description, founded_city, verified_partner, dpp_registered_count, mono_material_percentage, take_back_rate, primary_fiber_class, sample_garment_codes',
+      )
+      .single();
+
+    if (error) {
+      if (error.code === '23505') {
+        throw new AppError('CONFLICT', 409, 'Mitra merek dengan slug tersebut sudah terdaftar.');
+      }
+      throw new AppError('INTERNAL_ERROR', 500, 'Gagal menambahkan mitra merek baru.');
+    }
+
+    return mapBrandRow(data as BrandPartnerRow);
   }
 }
 

@@ -87,7 +87,7 @@ describe('WardrobeView role-based feature visibility', () => {
     expect(html).toContain('href="/collector"');
   });
 
-  it('menampilkan tombol Collector untuk peran admin', () => {
+  it('tidak menampilkan tombol Collector untuk peran admin (tanpa akses lintas peran)', () => {
     mockMeState = {
       user: {
         id: 'usr-3',
@@ -104,7 +104,7 @@ describe('WardrobeView role-based feature visibility', () => {
     };
 
     const html = renderWardrobeView();
-    expect(html).toContain('href="/collector"');
+    expect(html).not.toContain('href="/collector"');
   });
 });
 

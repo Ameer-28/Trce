@@ -105,7 +105,6 @@ describe.skipIf(!RUN_DB_TESTS)('Cron Expire Reservations DB Integration (T-107 Â
 
     try {
       // 4. Panggil RPC fn_expire_reservations dengan ambang batas 7 hari
-      // @ts-expect-error fn_expire_reservations dynamically called on DEV
       const { data: rpcData, error: rpcErr } = await supabaseAdmin.rpc('fn_expire_reservations', {
         p_days: 7,
         p_limit: 50,
@@ -205,9 +204,7 @@ describe.skipIf(!RUN_DB_TESTS)('Cron Expire Reservations DB Integration (T-107 Â
       // Jalankan dua pemanggilan RPC fn_expire_reservations secara konkuren
       // Karena SKIP LOCKED, keduanya tidak saling memblokir dan tidak terjadi deadlock
       const [call1, call2] = await Promise.all([
-        // @ts-expect-error fn_expire_reservations dynamic call
         supabaseAdmin.rpc('fn_expire_reservations', { p_days: 7, p_limit: 50 }),
-        // @ts-expect-error fn_expire_reservations dynamic call
         supabaseAdmin.rpc('fn_expire_reservations', { p_days: 7, p_limit: 50 }),
       ]);
 
@@ -243,7 +240,6 @@ describe.skipIf(!RUN_DB_TESTS)('Cron Expire Reservations DB Integration (T-107 Â
 
   it('Skenario 3: parameter days outside 1..30 is rejected with INVALID_PARAMETER on RPC and 400 on HTTP', async () => {
     // 1. Direct RPC validation: days = 0 (bawah batas)
-    // @ts-expect-error fn_expire_reservations dynamic call
     const { error: errZero } = await supabaseAdmin.rpc('fn_expire_reservations', {
       p_days: 0,
       p_limit: 50,
@@ -252,7 +248,6 @@ describe.skipIf(!RUN_DB_TESTS)('Cron Expire Reservations DB Integration (T-107 Â
     expect(errZero?.message).toContain('INVALID_PARAMETER');
 
     // 2. Direct RPC validation: days = 31 (atas batas)
-    // @ts-expect-error fn_expire_reservations dynamic call
     const { error: errAbove } = await supabaseAdmin.rpc('fn_expire_reservations', {
       p_days: 31,
       p_limit: 50,

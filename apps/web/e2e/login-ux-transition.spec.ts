@@ -51,12 +51,6 @@ test.describe('Login UX, Humane Error Handling & Dashboard Transition', () => {
     const bioShortcut = page.getByTestId('shortcut-biometric');
     await expect(googleShortcut).toBeVisible();
     await expect(bioShortcut).toHaveCount(0);
-    await googleShortcut.click();
-    const googleModal = page.getByTestId('google-name-modal');
-    await expect(googleModal).toBeVisible();
-    await expect(googleModal.locator('#google-display-name')).toBeVisible();
-    await googleModal.getByRole('button', { name: 'Batal' }).click();
-    await expect(googleModal).toBeHidden();
 
     // 4. Password salah -> mempertahankan email, pesan solusi + reset lewat email, fokus & seleksi teks password
     await emailInput.fill(E2E_FIXTURES.consumerEmail);

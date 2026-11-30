@@ -1,8 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
-import { Shirt, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { RoleBadge } from '@/components/common/role-badge';
 
 export interface AdminMobileDrawerProps {
@@ -88,20 +87,7 @@ export function AdminMobileDrawer({ isOpen, onClose, renderNavLinks }: AdminMobi
           </button>
         </div>
 
-        <div className="mt-4 flex-1">
-          {renderNavLinks(onClose)}
-
-          <div className="mt-6 pt-4 border-t border-[#0F766E]/25">
-            <Link
-              href="/wardrobe"
-              onClick={onClose}
-              className="flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold text-[#061716] hover:bg-[#0F766E]/15 rounded-xl transition-colors"
-            >
-              <Shirt className="h-4 w-4 text-[#061716]" />
-              <span>Mode Konsumen</span>
-            </Link>
-          </div>
-        </div>
+        <div className="mt-4 flex-1">{renderNavLinks(onClose)}</div>
       </div>
     </div>
   );

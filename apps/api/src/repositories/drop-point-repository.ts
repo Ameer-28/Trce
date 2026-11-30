@@ -141,8 +141,8 @@ export class DropPointRepository {
           p_latitude: options.latitude,
           p_longitude: options.longitude,
           p_radius_km: options.radiusKm ?? 50.0,
-          p_route: options.route ?? null,
-          p_city: options.city ?? null,
+          p_route: options.route,
+          p_city: options.city,
           p_limit: options.limit ?? 20,
         });
 

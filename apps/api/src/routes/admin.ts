@@ -1,5 +1,6 @@
 import { Hono, type MiddlewareHandler } from 'hono';
 import {
+  createBrandPartnerSchema,
   createDropPointSchema,
   updateDropPointSchema,
   updateUserRoleSchema,
@@ -7,6 +8,7 @@ import {
 import { authMiddleware as defaultAuthMiddleware } from '../middleware/auth.js';
 import { requireRole } from '../middleware/require-role.js';
 import { adminService } from '../services/admin-service.js';
+import { brandService } from '../services/brand-service.js';
 import { validate } from '../lib/validation.js';
 
 export interface AdminRouteDeps {
@@ -82,6 +84,20 @@ export function createAdminRoute(deps: AdminRouteDeps = {}) {
       });
     },
   );
+
+  // POST /v1/admin/brands - Tambah mitra merek sirkular baru
+  adminRoute.post('/brands', validate('json', createBrandPartnerSchema), async (c) => {
+    const body = c.req.valid('json');
+    const created = await brandService.createBrand(body);
+
+    return c.json(
+      {
+        message: `Mitra merek "${created.name}" berhasil ditambahkan.`,
+        data: created,
+      },
+      201,
+    );
+  });
 
   return adminRoute;
 }

@@ -235,12 +235,7 @@ export function LiquidGlassAuthView({ initialMode }: LiquidGlassAuthViewProps) {
     }
   };
 
-  const handleGoogleClick = () => {
-    setErrorState(null);
-    setIsGooglePromptOpen(true);
-  };
-
-  const handleConfirmGoogleOAuth = async (customDisplayName: string) => {
+  const startGoogleOAuth = async (customDisplayName?: string) => {
     setErrorState(null);
     setIsGoogleLoading(true);
     try {
@@ -251,17 +246,22 @@ export function LiquidGlassAuthView({ initialMode }: LiquidGlassAuthViewProps) {
       } else if (rawTarget) {
         callbackParams.set('redirect', rawTarget);
       }
-      callbackParams.set('google_name', customDisplayName);
+      if (customDisplayName && customDisplayName.trim().length >= 2) {
+        callbackParams.set('google_name', customDisplayName.trim());
+      }
+
+      const queryString = callbackParams.toString();
+      const redirectTo = queryString
+        ? `${window.location.origin}/auth/callback?${queryString}`
+        : `${window.location.origin}/auth/callback`;
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}/auth/callback?${callbackParams.toString()}`,
-        },
+        options: { redirectTo },
       });
       if (error) {
         setErrorState({
-          message: error.message || 'Gagal memulai autentikasi dengan Google.',
+          message: formatSupabaseAuthError(error.message, 'Gagal memulai autentikasi dengan Google.'),
         });
         setIsGoogleLoading(false);
         setIsGooglePromptOpen(false);
@@ -271,6 +271,21 @@ export function LiquidGlassAuthView({ initialMode }: LiquidGlassAuthViewProps) {
       setIsGoogleLoading(false);
       setIsGooglePromptOpen(false);
     }
+  };
+
+  const handleGoogleClick = () => {
+    setErrorState(null);
+    // Pada mode Masuk (/login), langsung lanjut ke Google OAuth tanpa meminta nama lagi.
+    // Modal nama hanya muncul pada mode Daftar (/register) untuk pengguna baru.
+    if (mode === 'login') {
+      void startGoogleOAuth();
+      return;
+    }
+    setIsGooglePromptOpen(true);
+  };
+
+  const handleConfirmGoogleOAuth = async (customDisplayName: string) => {
+    await startGoogleOAuth(customDisplayName);
   };
 
   const handleSendResetEmail = async (targetEmail: string): Promise<string> => {

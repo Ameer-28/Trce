@@ -52,19 +52,19 @@ export const NAV_BY_ROLE: Record<UserRole, NavItem[]> = {
 
 /**
  * Menentukan apakah peran pengguna diizinkan mengakses area aplikasi tertentu.
- * Aturan akses:
+ * Aturan akses ketat per peran (tanpa lintas peran):
  * - Role 'consumer' hanya mengakses area konsumen ('consumer').
- * - Role 'collector' hanya mengakses area petugas ('collector') dan tidak memiliki Mode Konsumen.
- * - Role 'admin' tetap dapat mengakses area admin, collector, maupun consumer.
+ * - Role 'collector' hanya mengakses area petugas ('collector').
+ * - Role 'admin' hanya mengakses area administrator ('admin').
  */
 export function canAccess(role: UserRole | null | undefined, area: RoleArea): boolean {
   if (!role) return false;
 
   switch (area) {
     case 'consumer':
-      return role === 'consumer' || role === 'admin';
+      return role === 'consumer';
     case 'collector':
-      return role === 'collector' || role === 'admin';
+      return role === 'collector';
     case 'admin':
       return role === 'admin';
     default:
@@ -144,7 +144,7 @@ export function getSafeRedirect(role: UserRole | null | undefined, target?: stri
  * Mengecek apakah peran boleh berpindah ke mode petugas.
  */
 export function canSwitchToCollector(role: UserRole | null | undefined): boolean {
-  return role === 'collector' || role === 'admin';
+  return role === 'collector';
 }
 
 /**
@@ -169,8 +169,10 @@ export function getPublicNavItems(role?: UserRole | null): PublicNavItem[] {
     { href: '/drop-points', label: 'Titik Kumpul' },
   ];
 
-  if (canSwitchToCollector(role)) {
+  if (role === 'collector') {
     items.push({ href: '/recycler', label: 'Recycler' });
+  } else if (role === 'admin') {
+    items.push({ href: '/admin/recycler', label: 'Recycler' });
   }
 
   items.push({ href: '/brands', label: 'Mitra Merek' });

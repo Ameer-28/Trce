@@ -307,7 +307,6 @@ export class ListingRepository {
     const actorId = optionalActorId || actorIdOrGarmentId;
 
     return withRpcRetry('fn_cancel_listing', async () => {
-      // @ts-expect-error fn_cancel_listing RPC will be reflected in db.types.ts after migration 0010 is generated (T-106)
       const { error } = await supabaseAdmin.rpc('fn_cancel_listing', {
         p_listing_id: id,
         p_actor: actorId,
@@ -421,7 +420,6 @@ export class ListingRepository {
     this.clearCache();
 
     await withRpcRetry('fn_accept_request', async () => {
-      // @ts-expect-error fn_accept_request RPC will be reflected in db.types.ts after migration 0009 is applied (R-103)
       const { error } = await supabaseAdmin.rpc('fn_accept_request', {
         p_request_id: requestId,
         p_actor: actorId,
@@ -550,7 +548,6 @@ export class ListingRepository {
   ): Promise<{ expiredCount: number; skippedCount: number }> {
     this.clearCache();
     return withRpcRetry('fn_expire_reservations', async () => {
-      // @ts-expect-error fn_expire_reservations RPC will be reflected in db.types.ts after migration 0008 is generated (T-105)
       const { data, error } = await supabaseAdmin.rpc('fn_expire_reservations', {
         p_days: olderThanDays,
         p_limit: limit,

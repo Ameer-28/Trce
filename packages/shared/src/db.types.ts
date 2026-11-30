@@ -98,6 +98,57 @@ export type Database = {
           },
         ]
       }
+      brand_partners: {
+        Row: {
+          created_at: string
+          description: string
+          dpp_registered_count: number
+          founded_city: string
+          id: string
+          mono_material_percentage: number
+          name: string
+          primary_fiber_class: Database["public"]["Enums"]["fiber_class"]
+          sample_garment_codes: string[]
+          slug: string
+          tagline: string
+          take_back_rate: number
+          updated_at: string
+          verified_partner: boolean
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          dpp_registered_count?: number
+          founded_city: string
+          id?: string
+          mono_material_percentage?: number
+          name: string
+          primary_fiber_class?: Database["public"]["Enums"]["fiber_class"]
+          sample_garment_codes?: string[]
+          slug: string
+          tagline: string
+          take_back_rate?: number
+          updated_at?: string
+          verified_partner?: boolean
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          dpp_registered_count?: number
+          founded_city?: string
+          id?: string
+          mono_material_percentage?: number
+          name?: string
+          primary_fiber_class?: Database["public"]["Enums"]["fiber_class"]
+          sample_garment_codes?: string[]
+          slug?: string
+          tagline?: string
+          take_back_rate?: number
+          updated_at?: string
+          verified_partner?: boolean
+        }
+        Relationships: []
+      }
       custody_events: {
         Row: {
           actor_id: string | null
@@ -535,6 +586,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      fn_accept_request: {
+        Args: { p_actor: string; p_request_id: string }
+        Returns: Json
+      }
+      fn_cancel_listing: {
+        Args: { p_actor: string; p_listing_id: string }
+        Returns: undefined
+      }
       fn_complete_transfer: {
         Args: { p_actor: string; p_request_id: string }
         Returns: {
@@ -605,20 +664,27 @@ export type Database = {
         }
         Returns: Json
       }
+      fn_expire_reservations: {
+        Args: { p_days?: number; p_limit?: number }
+        Returns: {
+          expired_count: number
+          skipped_count: number
+        }[]
+      }
       fn_nearby_drop_points: {
         Args: {
+          p_city?: string
           p_latitude: number
+          p_limit?: number
           p_longitude: number
           p_radius_km?: number
-          p_route?: Database["public"]["Enums"]["route_type"] | null
-          p_city?: string | null
-          p_limit?: number
+          p_route?: Database["public"]["Enums"]["route_type"]
         }
         Returns: {
           accepted_routes: Database["public"]["Enums"]["route_type"][]
-          address: string | null
+          address: string
           city: string
-          contact: string | null
+          contact: string
           created_at: string
           distance_km: number
           id: string
@@ -627,8 +693,7 @@ export type Database = {
           latitude: number
           longitude: number
           name: string
-          opening_hours: string | null
-          operator_id: string | null
+          opening_hours: string
           type: Database["public"]["Enums"]["drop_point_type"]
           updated_at: string
         }[]

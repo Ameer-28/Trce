@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Building2, Compass, MapPin, Recycle, Shirt, Users } from 'lucide-react';
+import { Building2, Compass, MapPin, Recycle, Users } from 'lucide-react';
 import type { NavItem } from '@/lib/roles';
 import type { UserProfile } from '@/lib/use-me';
 import { RoleBadge } from '@/components/common/role-badge';
@@ -45,17 +45,6 @@ export function AdminSidebar({ navItems, currentPath, user }: AdminSidebarProps)
         };
       }),
     },
-    {
-      label: 'Akses Platform',
-      items: [
-        {
-          id: '/wardrobe',
-          href: '/wardrobe',
-          label: 'Buka Mode Konsumen',
-          icon: <Shirt aria-hidden="true" />,
-        },
-      ],
-    },
   ];
 
   const activeId =
@@ -93,6 +82,7 @@ export function AdminSidebar({ navItems, currentPath, user }: AdminSidebarProps)
         ) : undefined
       }
       expanded={!isCollapsed}
+      searchable={false}
       onExpandedChange={() => handleToggleCollapsed()}
     />
   );

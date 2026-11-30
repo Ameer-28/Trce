@@ -102,7 +102,8 @@ describe('Collapsible Sidebar & AccountMenu Compact Mode', () => {
 
     expect(html).toContain('data-collapsed="false"');
     expect(html).toContain('Manajemen Sistem');
-    expect(html).toContain('Buka Mode Konsumen');
+    expect(html).not.toContain('Buka Mode Konsumen');
+    expect(html).not.toContain('Cari halaman...');
     expect(html).toContain('Siti Admin Trce');
     expect(html).toContain('>Keluar<');
     expect(html).not.toContain('aria-haspopup="true"');
