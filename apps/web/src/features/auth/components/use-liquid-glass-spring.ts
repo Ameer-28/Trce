@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 
 const BEZEL = 20;
 
@@ -14,29 +14,10 @@ export function buildSignInLensMap(w: number, h: number): string {
 }
 
 /**
- * Measures panel bounds and detects Chromium SVG backdrop displacement support.
+ * Returns lightweight fallback lens state (avoids expensive SVG feDisplacementMap backdrop filters).
  */
-export function useLiquidGlassPanelLens(panelRef: RefObject<HTMLDivElement | null>) {
-  const [box, setBox] = useState({ w: 0, h: 0 });
-  const [refract, setRefract] = useState(false);
-
-  useEffect(() => {
-    const chromium =
-      /Chrome\//.test(navigator.userAgent) && !/Edg\/|OPR\//.test(navigator.userAgent);
-    setRefract(chromium && CSS.supports('backdrop-filter', 'url(#x) blur(1px)'));
-  }, []);
-
-  useLayoutEffect(() => {
-    const el = panelRef.current;
-    if (!el) return;
-    const read = () => setBox({ w: el.offsetWidth, h: el.offsetHeight });
-    read();
-    const ro = new ResizeObserver(read);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [panelRef]);
-
-  return { box, refract };
+export function useLiquidGlassPanelLens(_panelRef: RefObject<HTMLDivElement | null>) {
+  return { box: { w: 0, h: 0 }, refract: false };
 }
 
 /**

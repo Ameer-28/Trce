@@ -10,8 +10,8 @@ describe('CircularLifecycleHero', () => {
 
     expect(html).toContain('Diagram alur hidup pakaian sirkular Trce');
     for (const stage of LIFECYCLE_STAGES) {
-      expect(html).toContain(stage.spriteSrc);
-      expect(html).toContain(stage.arrowSrc);
+      expect(html).toContain(encodeURIComponent(stage.spriteSrc));
+      expect(html).toContain(encodeURIComponent(stage.arrowSrc));
     }
     expect(html).not.toContain('trce-glass');
     expect(html).not.toContain('trce-flow-orbit');

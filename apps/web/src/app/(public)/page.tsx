@@ -71,7 +71,7 @@ export default function HomePage() {
         <div className="max-w-[1520px] mx-auto px-4 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
             {/* Category 1: Selulosa Murni */}
-            <div className="flex flex-col justify-between p-7 rounded-3xl bg-white/10 backdrop-blur-xl border border-white/18 hover:bg-white/14 hover:border-[#FF7A4D]/60 transition-all shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_16px_36px_-10px_rgba(3,13,12,0.42)] group">
+            <div className="flex flex-col justify-between p-7 rounded-3xl bg-white/10 border border-white/18 hover:bg-white/14 hover:border-[#FF7A4D]/60 transition-all shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_16px_36px_-10px_rgba(3,13,12,0.42)] group">
               <div>
                 <div className="flex items-center justify-between text-[#FF7A4D] text-xs font-mono">
                   <span>01.</span>
@@ -102,7 +102,7 @@ export default function HomePage() {
             </div>
 
             {/* Category 2: Sintetis Murni */}
-            <div className="flex flex-col justify-between p-7 rounded-3xl bg-white/10 backdrop-blur-xl border border-white/18 hover:bg-white/14 hover:border-[#FF7A4D]/60 transition-all shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_16px_36px_-10px_rgba(3,13,12,0.42)] group">
+            <div className="flex flex-col justify-between p-7 rounded-3xl bg-white/10 border border-white/18 hover:bg-white/14 hover:border-[#FF7A4D]/60 transition-all shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_16px_36px_-10px_rgba(3,13,12,0.42)] group">
               <div>
                 <div className="flex items-center justify-between text-[#FF7A4D] text-xs font-mono">
                   <span>02.</span>
@@ -133,7 +133,7 @@ export default function HomePage() {
             </div>
 
             {/* Category 3: Serat Campuran */}
-            <div className="flex flex-col justify-between p-7 rounded-3xl bg-white/10 backdrop-blur-xl border border-white/18 hover:bg-white/14 hover:border-[#FF7A4D]/60 transition-all shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_16px_36px_-10px_rgba(3,13,12,0.42)] group">
+            <div className="flex flex-col justify-between p-7 rounded-3xl bg-white/10 border border-white/18 hover:bg-white/14 hover:border-[#FF7A4D]/60 transition-all shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_16px_36px_-10px_rgba(3,13,12,0.42)] group">
               <div>
                 <div className="flex items-center justify-between text-[#FF7A4D] text-xs font-mono">
                   <span>03.</span>
@@ -356,7 +356,7 @@ export default function HomePage() {
       {/* Section 6: Panduan Uji Coba & Akun Demo */}
       <section
         id="panduan-demo"
-        className="w-full bg-[#E3F3F0]/65 backdrop-blur-sm py-16 sm:py-24 border-b border-[#0F766E]/20"
+        className="w-full bg-[#E3F3F0]/80 py-16 sm:py-24 border-b border-[#0F766E]/20"
       >
         <div className="max-w-[1520px] mx-auto px-4 sm:px-8 lg:px-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">

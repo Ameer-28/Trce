@@ -70,11 +70,11 @@ export interface ExpandableGlassSidebarProps {
 }
 
 export const CLEAR_NAVIGATION_GLASS = {
-  blur: 14,
-  opacity: 0.16,
-  saturation: 1.35,
+  blur: 10,
+  opacity: 0.78,
+  saturation: 1.15,
   edge: 0.85,
-  distortion: 20,
+  distortion: 0,
 };
 
 export const clampEffect = (value = 1): number =>

@@ -88,7 +88,7 @@ export function CircularLifecycleHero() {
               alt=""
               width={stage.arrowCoord.imgWidth}
               height={stage.arrowCoord.imgHeight}
-              unoptimized
+              sizes="(max-width: 768px) 22vw, 120px"
               priority
               className="w-full h-auto block select-none"
             />
@@ -123,7 +123,7 @@ export function CircularLifecycleHero() {
               alt={stage.alt}
               width={stage.coord.imgWidth}
               height={stage.coord.imgHeight}
-              unoptimized
+              sizes="(max-width: 768px) 44vw, 280px"
               priority
               className="w-full h-auto block select-none"
             />

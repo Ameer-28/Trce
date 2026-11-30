@@ -108,6 +108,19 @@ export function createApp(deps: AppDeps = {}) {
     }
   });
 
+  // Lightweight HTTP caching for public read-only catalog/drop-points/brands endpoints
+  app.use('*', async (c, next) => {
+    await next();
+    if (c.req.method !== 'GET' || c.res.status !== 200) return;
+    const path = c.req.path;
+    const isPublicRead =
+      path.startsWith('/v1/public/') ||
+      (path === '/v1/listings' && !c.req.header('authorization'));
+    if (isPublicRead && !c.res.headers.has('Cache-Control')) {
+      c.header('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+    }
+  });
+
   // Mount routes with auth injected
   app.route('/v1/me', createMeRoute({ authMiddleware: auth }));
   app.route('/v1/garments', createGarmentsRoute({ authMiddleware: auth }));
