@@ -6,6 +6,7 @@ import {
   MapPin,
   QrCode,
   Recycle,
+  Settings,
   ShieldCheck,
   Sparkles,
   Users,
@@ -379,19 +380,27 @@ export default function HomePage() {
                 masuk untuk menguji seluruh alur kerja.
               </p>
             </div>
-            <div className="text-xs text-[#3D5451] trce-glass p-4 rounded-2xl">
-              <span className="font-bold text-[#061716]">Password akun demo publik:</span>
-              <code className="ml-2 px-2.5 py-1 bg-[#061716] text-[#FF7A4D] rounded-xl font-mono font-bold text-xs">
-                DemoUser123!
-              </code>
-              <p className="mt-1.5 text-[11px] text-[#3D5451]">
-                Gunakan kredensial konsumen atau petugas di bawah ini untuk mencoba seluruh alur
-                aplikasi.
+            <div className="text-xs text-[#3D5451] trce-glass p-4 rounded-2xl space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-bold text-[#061716]">Konsumen &amp; Petugas:</span>
+                <code className="px-2.5 py-1 bg-[#061716] text-[#FF7A4D] rounded-xl font-mono font-bold text-xs select-all">
+                  DemoUser123!
+                </code>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-bold text-[#061716]">Admin Platform:</span>
+                <code className="px-2.5 py-1 bg-[#061716] text-[#FF7A4D] rounded-xl font-mono font-bold text-xs select-all">
+                  TrceAdmin#2026!84
+                </code>
+              </div>
+              <p className="text-[11px] text-[#3D5451]">
+                Gunakan kredensial konsumen, petugas titik kumpul, atau admin di bawah ini untuk
+                mencoba seluruh alur aplikasi.
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 xl:gap-8">
             {/* Akun 1: Consumer Rina */}
             <div className="trce-glass rounded-3xl p-7 flex flex-col justify-between hover:border-[#0F766E]/45 transition-all">
               <div>
@@ -527,6 +536,72 @@ export default function HomePage() {
                   className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0F766E] hover:bg-[#0B5B55] py-3.5 text-xs font-bold uppercase tracking-widest text-white transition-colors"
                 >
                   <span>Masuk sebagai Petugas</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[#E3F3F0]" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Akun 3: Admin Platform */}
+            <div className="trce-glass rounded-3xl p-7 flex flex-col justify-between hover:border-[#0F766E]/45 transition-all">
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#061716] text-white text-xs font-bold uppercase tracking-wider">
+                    <Settings className="h-3.5 w-3.5 text-[#FF7A4D]" />
+                    Admin Platform
+                  </span>
+                  <span className="text-xs text-[#3D5451] font-mono">P3 · Admin</span>
+                </div>
+                <h3 className="text-lg font-bold text-[#061716]">Siti Admin Trce</h3>
+                <p className="text-xs text-[#3D5451] mt-0.5">
+                  Administrator Ekosistem &amp; Tata Kelola Trce
+                </p>
+
+                <div className="mt-5 p-4 rounded-2xl trce-glass-subtle text-xs space-y-1.5">
+                  <div>
+                    <span className="text-[#3D5451]">Email:</span>{' '}
+                    <code className="font-mono font-bold text-[#061716] select-all">
+                      admin@trce.demo
+                    </code>
+                  </div>
+                  <div>
+                    <span className="text-[#3D5451]">Kata Sandi:</span>{' '}
+                    <code className="font-mono font-bold text-[#061716] select-all">
+                      TrceAdmin#2026!84
+                    </code>
+                  </div>
+                </div>
+
+                <div className="mt-5 space-y-2 text-xs text-[#3D5451]">
+                  <div className="font-bold text-[#061716] uppercase tracking-wider text-[11px]">
+                    Skenario Uji Coba:
+                  </div>
+                  <ul className="list-disc pl-4 space-y-1.5 text-[#3D5451]">
+                    <li>
+                      Buka <strong>Panel Admin</strong> (/admin) untuk memantau operasional dan
+                      kelola peran pengguna (/admin/users).
+                    </li>
+                    <li>
+                      Kelola serta verifikasi direktori <strong>Titik Kumpul</strong>{' '}
+                      (/admin/drop-points).
+                    </li>
+                    <li>
+                      Tambah dan kelola <strong>Mitra Merek</strong> sirkular baru di menu{' '}
+                      <strong>/admin/brands</strong>.
+                    </li>
+                    <li>
+                      Audit aliran batch tekstil melalui <strong>Manifest Recycler</strong>{' '}
+                      (/admin/recycler).
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div className="mt-8 pt-5 border-t border-[#0F766E]/18">
+                <Link
+                  href="/login"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0F766E] hover:bg-[#0B5B55] py-3.5 text-xs font-bold uppercase tracking-widest text-white transition-colors"
+                >
+                  <span>Masuk sebagai Admin</span>
                   <ArrowRight className="h-3.5 w-3.5 text-[#E3F3F0]" />
                 </Link>
               </div>
