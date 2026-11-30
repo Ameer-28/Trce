@@ -41,7 +41,7 @@ const MENU_THEME = {
     link: 'text-[#061716] hover:text-[#0F766E]',
     indexNum: 'text-[#0F766E]',
     muted: 'text-[#3D5451]',
-    primaryCta: 'rounded-2xl bg-[#FF7A4D] text-[#061716] hover:bg-[#F26434]',
+    primaryCta: 'rounded-2xl bg-[#061716] text-white hover:bg-[#0a2321]',
     secondaryCta:
       'rounded-2xl border-[#0F766E]/30 bg-white/70 text-[#061716] hover:bg-[#E3F3F0]/80',
   },

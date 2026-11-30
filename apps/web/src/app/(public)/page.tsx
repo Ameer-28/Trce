@@ -28,39 +28,39 @@ export default function HomePage() {
       {/* Hero Section (Split Editorial Copy + Motion Diagram Siklus Pakaian Sirkular) */}
       <section className="relative py-8 sm:py-10 lg:py-10 xl:py-12 2xl:py-16 overflow-hidden border-b border-[#0F766E]/18">
         <div className="max-w-[1520px] mx-auto px-4 sm:px-8 lg:px-12 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 xl:gap-10 2xl:gap-12 items-center">
-            {/* Left Column: Editorial Headline, Value Prop & CTAs */}
-            <div className="lg:col-span-5 text-center lg:text-left flex flex-col items-center lg:items-start space-y-4 sm:space-y-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_auto] gap-6 lg:gap-x-8 xl:gap-x-10 2xl:gap-x-12 lg:gap-y-5 items-center">
+            {/* Editorial Headline & Value Prop */}
+            <div className="order-1 lg:col-span-5 lg:col-start-1 lg:row-start-1 lg:self-end text-center lg:text-left flex flex-col items-center lg:items-start space-y-4 sm:space-y-5">
               {/* Main Headline dengan GSAP ScrollTrigger word reveal */}
               <ScrollWordReveal
                 as="h1"
                 className="text-3xl sm:text-5xl lg:text-[42px] xl:text-[45px] 2xl:text-[52px] font-black tracking-tight text-[#061716] uppercase leading-[1.08]"
                 text="Kartu Pakaian Digital Sirkularitas Tekstil."
                 highlightPhrase="Sirkularitas Tekstil."
-                highlightClassName="text-[#061716] underline decoration-[#FF7A4D] decoration-4 underline-offset-4"
+                highlightClassName="text-[#061716] underline decoration-white decoration-4 underline-offset-4"
               />
 
               <p className="text-sm sm:text-base text-[#3D5451] leading-relaxed font-normal max-w-md">
                 Catat serat pakaian, tukar atau donasikan, dan salurkan ke titik kumpul tanpa
                 membuka identitas pribadi.
               </p>
-
-              {/* Action Buttons */}
-              <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 w-full sm:w-auto">
-                <LandingCtaButton />
-                <Link
-                  href="/explore"
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-[#0F766E] hover:bg-[#0B5B55] px-5 py-3.5 text-xs font-bold tracking-wider uppercase text-white shadow-md shadow-[#0F766E]/20 transition-all"
-                >
-                  <span>Jelajah Sirkularitas</span>
-                  <ArrowRight className="h-4 w-4 shrink-0" />
-                </Link>
-              </div>
             </div>
 
-            {/* Right Column: Motion Diagram Alur Hidup Pakaian */}
-            <div className="lg:col-span-7 w-full">
+            {/* Motion Diagram Alur Hidup Pakaian */}
+            <div className="order-2 lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 lg:self-center w-full">
               <CircularLifecycleHero />
+            </div>
+
+            {/* Action Buttons (di bawah ilustrasi pada mobile, di bawah deskripsi pada desktop) */}
+            <div className="order-3 lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:self-start justify-self-center lg:justify-self-start pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 w-full sm:w-auto">
+              <LandingCtaButton />
+              <Link
+                href="/explore"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-[#0F766E] hover:bg-[#0B5B55] px-5 py-3.5 text-xs font-bold tracking-wider uppercase text-white shadow-md shadow-[#0F766E]/20 transition-all"
+              >
+                <span>Jelajah Sirkularitas</span>
+                <ArrowRight className="h-4 w-4 shrink-0" />
+              </Link>
             </div>
           </div>
         </div>
@@ -181,7 +181,7 @@ export default function HomePage() {
                 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#061716] uppercase leading-[1.08]"
                 text="Transparansi Digital Tanpa Kompromi Privasi."
                 highlightPhrase="Transparansi Digital"
-                highlightClassName="text-[#061716] underline decoration-[#FF7A4D] decoration-4 underline-offset-4"
+                highlightClassName="text-[#061716] underline decoration-white decoration-4 underline-offset-4"
               />
 
               <p className="text-sm sm:text-base text-[#3D5451] leading-relaxed font-normal">
@@ -370,7 +370,7 @@ export default function HomePage() {
                 className="text-2xl sm:text-3xl font-black text-[#061716] tracking-tight uppercase"
                 text="Akun Demo & Skenario Pengujian Siap Pakai"
                 highlightPhrase="Siap Pakai"
-                highlightClassName="text-[#061716] underline decoration-[#FF7A4D] decoration-4 underline-offset-4"
+                highlightClassName="text-[#061716] underline decoration-white decoration-4 underline-offset-4"
               />
               <p className="mt-2 text-xs sm:text-sm text-[#3D5451] max-w-2xl">
                 Database telah di-seed dengan <strong>36 pakaian lengkap</strong> (seluruh kelas
