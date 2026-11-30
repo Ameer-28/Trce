@@ -46,22 +46,17 @@ test.describe('Login UX, Humane Error Handling & Dashboard Transition', () => {
     await page.getByRole('button', { name: 'Sembunyikan kata sandi' }).click();
     await expect(passwordInput).toHaveAttribute('type', 'password');
 
-    // 3. Hanya satu tombol cepat sesuai perangkat + klik Google meminta pengisian nama tampilan
+    // 3. Tombol masuk cepat Google tampil di mobile & desktop, tanpa placeholder sidik jari
     const googleShortcut = page.getByTestId('shortcut-google');
     const bioShortcut = page.getByTestId('shortcut-biometric');
-    if (isMobile) {
-      await expect(bioShortcut).toBeVisible();
-      await expect(googleShortcut).toBeHidden();
-    } else {
-      await expect(googleShortcut).toBeVisible();
-      await expect(bioShortcut).toBeHidden();
-      await googleShortcut.click();
-      const googleModal = page.getByTestId('google-name-modal');
-      await expect(googleModal).toBeVisible();
-      await expect(googleModal.locator('#google-display-name')).toBeVisible();
-      await googleModal.getByRole('button', { name: 'Batal' }).click();
-      await expect(googleModal).toBeHidden();
-    }
+    await expect(googleShortcut).toBeVisible();
+    await expect(bioShortcut).toHaveCount(0);
+    await googleShortcut.click();
+    const googleModal = page.getByTestId('google-name-modal');
+    await expect(googleModal).toBeVisible();
+    await expect(googleModal.locator('#google-display-name')).toBeVisible();
+    await googleModal.getByRole('button', { name: 'Batal' }).click();
+    await expect(googleModal).toBeHidden();
 
     // 4. Password salah -> mempertahankan email, pesan solusi + reset lewat email, fokus & seleksi teks password
     await emailInput.fill(E2E_FIXTURES.consumerEmail);

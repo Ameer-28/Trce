@@ -3,6 +3,7 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { UserProfile } from '@/lib/use-me';
+import { formatSupabaseAuthError } from '@/features/auth/components/liquid-glass-auth-view';
 import LoginPage from './page';
 
 let mockMeData: {
@@ -63,7 +64,9 @@ describe('Halaman Login UX Ramah & Transisi Dashboard', () => {
     expect(html).toContain('autoComplete="current-password"');
     expect(html).toContain('Tampilkan kata sandi');
     expect(html).toContain('Lanjut dengan Google');
-    expect(html).toContain('Masuk dengan Sidik Jari');
+    expect(html).toContain('data-testid="shortcut-google" class="flex w-full');
+    expect(html).not.toContain('Masuk dengan Sidik Jari');
+    expect(html).not.toContain('data-testid="shortcut-biometric"');
     expect(html).not.toContain('data-testid="simulate-wrong-password"');
     expect(html).not.toContain('data-testid="simulate-success-login"');
     expect(html).toContain('data-testid="back-link"');
@@ -115,5 +118,18 @@ describe('Halaman Login UX Ramah & Transisi Dashboard', () => {
     expect(html).toContain('Panel Petugas');
     expect(html).toContain('href="/collector"');
     expect(html).toContain('Keluar');
+  });
+
+  it('menerjemahkan error Supabase Auth seperti email rate limit exceeded ke Bahasa Indonesia', () => {
+    expect(formatSupabaseAuthError('email rate limit exceeded', 'Fallback')).toContain(
+      'Terlalu banyak permintaan email',
+    );
+    expect(formatSupabaseAuthError('User already registered', 'Fallback')).toContain(
+      'sudah terdaftar',
+    );
+    expect(formatSupabaseAuthError('Email not confirmed', 'Fallback')).toContain(
+      'belum dikonfirmasi',
+    );
+    expect(formatSupabaseAuthError(undefined, 'Fallback pesan')).toBe('Fallback pesan');
   });
 });

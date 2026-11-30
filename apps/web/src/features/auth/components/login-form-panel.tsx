@@ -26,9 +26,7 @@ export interface LoginFormPanelProps {
   shakeNonce: number;
   passwordInputRef: React.RefObject<HTMLInputElement | null>;
   onGoogleSignIn: () => void;
-  onBiometricSignIn: () => void;
   isGoogleLoading: boolean;
-  isBiometricLoading: boolean;
   onSendResetEmail: (email: string) => Promise<string>;
   mainRef?: React.RefObject<HTMLElement | null>;
   cardRef?: React.RefObject<HTMLDivElement | null>;
@@ -52,9 +50,7 @@ export function LoginFormPanel({
   shakeNonce,
   passwordInputRef,
   onGoogleSignIn,
-  onBiometricSignIn,
   isGoogleLoading,
-  isBiometricLoading,
   onSendResetEmail,
   mainRef,
   cardRef,
@@ -98,7 +94,7 @@ export function LoginFormPanel({
     }
   };
 
-  const isBusy = submitPhase !== 'idle' || isGoogleLoading || isBiometricLoading;
+  const isBusy = submitPhase !== 'idle' || isGoogleLoading;
 
   return (
     <main
@@ -216,10 +212,8 @@ export function LoginFormPanel({
 
             <LoginShortcutSection
               onGoogleClick={onGoogleSignIn}
-              onBiometricClick={onBiometricSignIn}
               isBusy={isBusy}
               isGoogleLoading={isGoogleLoading}
-              isBiometricLoading={isBiometricLoading}
               onFooterLinkClick={onRegisterClick}
             />
           </>

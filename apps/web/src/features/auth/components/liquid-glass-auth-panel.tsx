@@ -55,9 +55,7 @@ export interface LiquidGlassAuthPanelProps {
   passwordInputRef: React.RefObject<HTMLInputElement | null>;
   onSubmit: (e: React.FormEvent) => void;
   onGoogleClick: () => void;
-  onBiometricClick: () => void;
   isGoogleLoading: boolean;
-  isBiometricLoading: boolean;
   onSendResetEmail: (email: string) => Promise<string>;
 }
 
@@ -86,9 +84,7 @@ export function LiquidGlassAuthPanel(props: LiquidGlassAuthPanelProps) {
     passwordInputRef,
     onSubmit,
     onGoogleClick,
-    onBiometricClick,
     isGoogleLoading,
-    isBiometricLoading,
     onSendResetEmail,
   } = props;
 
@@ -160,7 +156,7 @@ export function LiquidGlassAuthPanel(props: LiquidGlassAuthPanelProps) {
     }
   };
 
-  const isBusy = submitPhase !== 'idle' || isGoogleLoading || isBiometricLoading;
+  const isBusy = submitPhase !== 'idle' || isGoogleLoading;
   const lensActive = refract && box.w > 0;
   const submitLabel =
     submitPhase === 'loading'
@@ -474,13 +470,10 @@ export function LiquidGlassAuthPanel(props: LiquidGlassAuthPanelProps) {
           <div className="mt-2.5 pt-2 border-t border-[#0F766E]/15 [&_p]:hidden">
             <LoginShortcutSection
               onGoogleClick={onGoogleClick}
-              onBiometricClick={mode === 'login' ? onBiometricClick : undefined}
               isBusy={isBusy}
               isGoogleLoading={isGoogleLoading}
-              isBiometricLoading={isBiometricLoading}
               dividerLabel={mode === 'login' ? 'Atau masuk cepat' : 'Atau daftar cepat'}
               googleLabel={mode === 'login' ? 'Lanjut dengan Google' : 'Daftar dengan Google'}
-              showMobileGoogleFallback={mode === 'register'}
             />
           </div>
         </>

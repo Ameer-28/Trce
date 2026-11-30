@@ -2,17 +2,14 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Fingerprint, Loader2 } from 'lucide-react';
+import { CheckCircle2, Loader2 } from 'lucide-react';
 
 export interface LoginShortcutSectionProps {
   onGoogleClick: () => void;
-  onBiometricClick?: () => void;
   isBusy: boolean;
   isGoogleLoading: boolean;
-  isBiometricLoading?: boolean;
   dividerLabel?: string;
   googleLabel?: string;
-  showMobileGoogleFallback?: boolean;
   footerPrompt?: string;
   footerLinkHref?: string;
   footerLinkLabel?: string;
@@ -20,17 +17,14 @@ export interface LoginShortcutSectionProps {
 }
 
 /**
- * Tombol pintas tunggal per perangkat (Google / Biometrik) untuk Login & Register.
+ * Tombol pintas masuk/daftar cepat dengan Google untuk semua ukuran layar.
  */
 export function LoginShortcutSection({
   onGoogleClick,
-  onBiometricClick,
   isBusy,
   isGoogleLoading,
-  isBiometricLoading = false,
   dividerLabel = 'Atau masuk cepat',
   googleLabel = 'Lanjut dengan Google',
-  showMobileGoogleFallback = false,
   footerPrompt = 'Belum memiliki akun?',
   footerLinkHref = '/register',
   footerLinkLabel = 'Daftar sekarang',
@@ -51,9 +45,7 @@ export function LoginShortcutSection({
         onClick={onGoogleClick}
         disabled={isBusy}
         data-testid="shortcut-google"
-        className={`${
-          showMobileGoogleFallback ? 'flex' : 'hidden md:flex'
-        } w-full items-center justify-center gap-2.5 rounded-2xl trce-glass-subtle px-4 py-3 text-xs font-bold uppercase tracking-wider text-[#061716] hover:border-[#0F766E]/45 transition-all focus-visible:ring-2 focus-visible:ring-[#0F766E] focus:outline-hidden disabled:opacity-60 cursor-pointer`}
+        className="flex w-full items-center justify-center gap-2.5 rounded-2xl trce-glass-subtle px-4 py-3 text-xs font-bold uppercase tracking-wider text-[#061716] hover:border-[#0F766E]/45 transition-all focus-visible:ring-2 focus-visible:ring-[#0F766E] focus:outline-hidden disabled:opacity-60 cursor-pointer"
       >
         {isGoogleLoading ? (
           <>
@@ -85,28 +77,6 @@ export function LoginShortcutSection({
           </>
         )}
       </button>
-
-      {onBiometricClick && (
-        <button
-          type="button"
-          onClick={onBiometricClick}
-          disabled={isBusy}
-          data-testid="shortcut-biometric"
-          className="flex md:hidden w-full items-center justify-center gap-2.5 rounded-2xl trce-glass-subtle px-4 py-3 text-xs font-bold uppercase tracking-wider text-[#061716] hover:border-[#0F766E]/45 transition-all focus-visible:ring-2 focus-visible:ring-[#0F766E] focus:outline-hidden disabled:opacity-60 cursor-pointer"
-        >
-          {isBiometricLoading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" aria-hidden="true" />
-              <span>Memindai biometrik...</span>
-            </>
-          ) : (
-            <>
-              <Fingerprint className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-              <span>Masuk dengan Sidik Jari</span>
-            </>
-          )}
-        </button>
-      )}
 
       <p className="text-center text-xs text-[#3D5451]">
         {footerPrompt}{' '}

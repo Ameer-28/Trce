@@ -20,6 +20,23 @@ export interface LiquidGlassAuthViewProps {
   initialMode: AuthMode;
 }
 
+export function formatSupabaseAuthError(message: string | undefined, fallback: string): string {
+  const normalized = (message ?? '').toLowerCase();
+  if (normalized.includes('rate limit')) {
+    return 'Terlalu banyak permintaan email dalam waktu singkat. Silakan tunggu beberapa menit lalu coba lagi, atau gunakan tombol Google.';
+  }
+  if (normalized.includes('already registered') || normalized.includes('already been registered')) {
+    return 'Alamat email ini sudah terdaftar. Silakan pindah ke tab Masuk.';
+  }
+  if (normalized.includes('email not confirmed')) {
+    return 'Email Anda belum dikonfirmasi. Silakan periksa kotak masuk atau folder spam.';
+  }
+  if (normalized.includes('signups not allowed') || normalized.includes('signup is disabled')) {
+    return 'Pendaftaran akun baru sedang dinonaktifkan sementara.';
+  }
+  return message || fallback;
+}
+
 /**
  * Full-screen Liquid Glass authentication view keeping the interactive Login / Register
  * card anchored on the right side of the split desktop layout.
@@ -38,7 +55,6 @@ export function LiquidGlassAuthView({ initialMode }: LiquidGlassAuthViewProps) {
   const [submitPhase, setSubmitPhase] = React.useState<SubmitPhase>('idle');
   const [isGoogleLoading, setIsGoogleLoading] = React.useState(false);
   const [isGooglePromptOpen, setIsGooglePromptOpen] = React.useState(false);
-  const [isBiometricLoading, setIsBiometricLoading] = React.useState(false);
   const [signingOut, setSigningOut] = React.useState(false);
   const [errorState, setErrorState] = React.useState<LoginErrorState | null>(null);
   const [shakeNonce, setShakeNonce] = React.useState(0);
@@ -93,7 +109,15 @@ export function LiquidGlassAuthView({ initialMode }: LiquidGlassAuthViewProps) {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
         setSubmitPhase('idle');
-        triggerFeedback('Password-nya belum cocok.', true);
+        const normalized = (error.message ?? '').toLowerCase();
+        if (normalized.includes('email not confirmed') || normalized.includes('rate limit')) {
+          triggerFeedback(
+            formatSupabaseAuthError(error.message, 'Gagal masuk. Silakan coba lagi.'),
+            false,
+          );
+        } else {
+          triggerFeedback('Password-nya belum cocok.', true);
+        }
         return;
       }
 
@@ -180,7 +204,9 @@ export function LiquidGlassAuthView({ initialMode }: LiquidGlassAuthViewProps) {
       });
       if (error) {
         setSubmitPhase('idle');
-        triggerFeedback(error.message || 'Pendaftaran gagal. Silakan coba kembali.');
+        triggerFeedback(
+          formatSupabaseAuthError(error.message, 'Pendaftaran gagal. Silakan coba kembali.'),
+        );
         return;
       }
 
@@ -247,27 +273,12 @@ export function LiquidGlassAuthView({ initialMode }: LiquidGlassAuthViewProps) {
     }
   };
 
-  const handleBiometricClick = () => {
-    setErrorState(null);
-    setIsBiometricLoading(true);
-    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      navigator.vibrate(25);
-    }
-    window.setTimeout(() => {
-      setIsBiometricLoading(false);
-      setErrorState({
-        message:
-          'Masuk sidik jari hanya tersedia jika passkey perangkat sudah tertaut. Silakan masuk dengan email & kata sandi Anda.',
-      });
-    }, 350);
-  };
-
   const handleSendResetEmail = async (targetEmail: string): Promise<string> => {
     try {
       const supabase = createClient();
       const { error } = await supabase.auth.resetPasswordForEmail(targetEmail);
       if (error) {
-        return error.message || 'Gagal mengirim tautan reset kata sandi.';
+        return formatSupabaseAuthError(error.message, 'Gagal mengirim tautan reset kata sandi.');
       }
       return `Tautan atur ulang kata sandi sudah dikirim ke ${targetEmail}.`;
     } catch {
@@ -336,9 +347,7 @@ export function LiquidGlassAuthView({ initialMode }: LiquidGlassAuthViewProps) {
           passwordInputRef={passwordInputRef}
           onSubmit={handleSubmit}
           onGoogleClick={handleGoogleClick}
-          onBiometricClick={handleBiometricClick}
           isGoogleLoading={isGoogleLoading}
-          isBiometricLoading={isBiometricLoading}
           onSendResetEmail={handleSendResetEmail}
         />
       </main>
