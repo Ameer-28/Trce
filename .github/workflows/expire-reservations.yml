@@ -1,0 +1,25 @@
+name: Expire Reservations Cron (T-107 · R-204)
+
+on:
+  schedule:
+    # Berjalan setiap hari pada pukul 02:00 UTC (09:00 WIB)
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'Batas hari kedaluwarsa reservasi (1-30 hari)'
+        required: false
+        default: '7'
+
+jobs:
+  expire-reservations:
+    name: Trigger Expire Reservations
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call Internal Cron Endpoint
+        run: |
+          DAYS="${{ github.event.inputs.days || '7' }}"
+          API_URL="${{ secrets.API_BASE_URL || 'https://api.trce.id' }}"
+          curl --fail --retry 3 --max-time 30 -X POST \
+            -H "X-Cron-Secret: ${{ secrets.CRON_SECRET }}" \
+            "${API_URL}/internal/cron/expire-reservations?days=${DAYS}"

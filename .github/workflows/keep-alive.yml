@@ -1,0 +1,22 @@
+name: Supabase Keep-Alive
+
+on:
+  schedule:
+    # Setiap 2 hari pukul 06:00 UTC
+    - cron: '0 6 */2 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping API Database Health
+        env:
+          API_URL: ${{ secrets.PRODUCTION_API_URL }}
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "PRODUCTION_API_URL secret is not set, skipping."
+            exit 0
+          fi
+          echo "Pinging ${API_URL}/health/db with keep-alive..."
+          curl --fail --max-time 30 --retry 3 "${API_URL}/health/db"

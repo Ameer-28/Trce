@@ -1,0 +1,54 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+.next/
+*.tsbuildinfo
+
+# env files (only .env.example is committed)
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# test / coverage
+coverage/
+playwright-report/
+test-results/
+
+# deploy
+.vercel/
+
+# audit evidence (raw command outputs)
+.audit-evidence/
+
+# backups
+backups/
+*.dump
+
+# generated seed sql containing credentials/hashes (generate locally via pnpm run seed:demo)
+supabase/seed-demo.sql
+
+# local agent meta & skill helper files
+CLAUDE.md
+AGENTS.md
+WORKFLOW.md
+SKILL.md
+TODO.md
+skills-lock.json
+.agents/
+
+# internal planning, spec & competition documentation
+PRD.md
+ARCHITECTURE.md
+CONTRACT-CHANGELOG.md
+docs/
+

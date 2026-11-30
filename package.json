@@ -1,0 +1,30 @@
+{
+  "name": "trce-monorepo",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "build": "pnpm -r run build",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "vitest run",
+    "test:e2e": "pnpm --filter @trce/web test:e2e",
+    "test:load": "pnpm --filter @trce/api exec tsx ../../scripts/load-test.ts",
+    "test:lighthouse": "pnpm --filter @trce/api exec tsx ../../scripts/audit-lighthouse.ts",
+    "seed:demo": "pnpm --filter @trce/api exec tsx ../../scripts/seed-demo.ts",
+    "rotate:admin": "pnpm --filter @trce/api exec tsx ../../scripts/rotate-admin-password.ts",
+    "check:sizes": "pnpm --filter @trce/api exec tsx ../../scripts/audit/check-file-sizes.ts",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "3.2.7",
+    "eslint": "^9.20.0",
+    "prettier": "^3.5.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.24.0",
+    "vitest": "^3.0.0"
+  }
+}
