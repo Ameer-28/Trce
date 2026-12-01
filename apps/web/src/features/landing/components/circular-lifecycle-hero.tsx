@@ -2,43 +2,18 @@
 
 import * as React from 'react';
 import Image from 'next/image';
-import gsap from 'gsap';
 import { LIFECYCLE_STAGES } from './circular-lifecycle-data';
 import { StepMicroOverlay } from './circular-lifecycle-overlays';
 
 const CYCLE_INTERVAL_MS = 2800;
 
 /**
- * Ilustrasi murni alur sirkularitas pakaian dengan animasi GSAP berkelanjutan (searah jarum jam)
+ * Ilustrasi murni alur sirkularitas pakaian dengan transisi CSS GPU-composited berkelanjutan (searah jarum jam)
  * tanpa bingkai kotak, tombol jeda, maupun kotak penjelasan tambahan.
  */
 export function CircularLifecycleHero() {
-  const containerRef = React.useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = React.useState(0);
   const [isHovered, setIsHovered] = React.useState(false);
-
-  // Animasi masuk bertahap (Step 1 -> 2 -> 3 -> 4) memakai GSAP
-  React.useEffect(() => {
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReducedMotion || !containerRef.current) return;
-
-    const ctx = gsap.context(() => {
-      gsap.from('[data-flow-piece]', {
-        opacity: 0,
-        scale: 0.92,
-        y: 10,
-        duration: 0.55,
-        stagger: 0.09,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
-      });
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, []);
 
   // Putaran otomatis searah jarum jam (1 -> 2 -> 3 -> 4 -> 1) yang dijeda hanya saat pointer berada di atasnya
   React.useEffect(() => {
@@ -57,7 +32,6 @@ export function CircularLifecycleHero() {
 
   return (
     <div
-      ref={containerRef}
       role="region"
       aria-label="Diagram alur hidup pakaian sirkular Trce"
       onMouseEnter={() => setIsHovered(true)}
@@ -72,15 +46,14 @@ export function CircularLifecycleHero() {
             key={`arrow-${stage.step}`}
             data-flow-piece="arrow"
             aria-hidden="true"
-            className={`pointer-events-none absolute transition-all duration-500 ease-out ${
-              isArrowActive
-                ? `${stage.arrowNudgeClass} drop-shadow-[0_6px_12px_rgba(15,118,110,0.28)] opacity-100`
-                : 'opacity-85 scale-100'
+            className={`pointer-events-none absolute trce-flow-enter transition-[transform,opacity] duration-500 ease-out will-change-transform ${
+              isArrowActive ? `${stage.arrowNudgeClass} opacity-100` : 'opacity-80 scale-100'
             }`}
             style={{
               left: stage.arrowCoord.left,
               top: stage.arrowCoord.top,
               width: stage.arrowCoord.width,
+              animationDelay: `${idx * 70}ms`,
             }}
           >
             <Image
@@ -107,15 +80,16 @@ export function CircularLifecycleHero() {
             onClick={() => setActiveIndex(idx)}
             aria-label={`Pilih ${stage.title}`}
             aria-pressed={isActive}
-            className={`absolute group cursor-pointer rounded-2xl transition-all duration-500 ease-out focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
+            className={`absolute group cursor-pointer rounded-2xl trce-flow-enter transition-[transform,opacity] duration-500 ease-out will-change-transform focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
               isActive
-                ? 'z-20 -translate-y-1.5 scale-[1.045] drop-shadow-[0_14px_26px_rgba(6,23,22,0.18)]'
-                : 'z-10 translate-y-0 scale-100 opacity-95 hover:scale-[1.02] hover:opacity-100'
+                ? 'z-20 -translate-y-1.5 scale-[1.045] opacity-100'
+                : 'z-10 translate-y-0 scale-100 opacity-90 hover:scale-[1.02] hover:opacity-100'
             }`}
             style={{
               left: stage.coord.left,
               top: stage.coord.top,
               width: stage.coord.width,
+              animationDelay: `${(idx + 4) * 70}ms`,
             }}
           >
             <Image

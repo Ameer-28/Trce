@@ -55,6 +55,11 @@ export async function proxy(request: NextRequest) {
     },
   });
 
+  // Skip server-side Supabase roundtrip for anonymous visitors on public pages.
+  if (!isPrivateRoute && !hasSupabaseAuthCookie) {
+    return response;
+  }
+
   const supabase = createServerClient(
     env.NEXT_PUBLIC_SUPABASE_URL,
     env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,

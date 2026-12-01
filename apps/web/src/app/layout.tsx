@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Montserrat } from 'next/font/google';
-import { Toaster } from 'sonner';
+import { DeferredToaster } from '@/components/layout/deferred-toaster';
 import { Providers } from '@/components/providers';
 import './globals.css';
 
@@ -38,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen trce-page-bg text-[#061716] antialiased selection:bg-[#0F766E] selection:text-white">
         <Providers>{children}</Providers>
-        <Toaster richColors position="top-right" />
+        <DeferredToaster />
       </body>
     </html>
   );

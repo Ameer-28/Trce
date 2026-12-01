@@ -1,7 +1,4 @@
-@import 'leaflet/dist/leaflet.css';
 @import 'tailwindcss';
-@import '../styles/liquid-glass-sidebar.css';
-@import '../styles/liquid-glass-sign-in.css';
 
 @theme {
   --color-primary: #0f766e;
@@ -164,6 +161,14 @@ body {
   .trce-flow-smoke-delay {
     animation-delay: 1.3s;
   }
+
+  .trce-flow-enter {
+    animation: trceFlowEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .trce-animate-drawer-in {
+    animation: trceDrawerIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
 }
 
 @keyframes trceLogoEnter {
@@ -265,6 +270,26 @@ html[data-trce-splash-seen='1'] [data-testid='site-splash-loader'] {
   100% {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes trceFlowEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes trceDrawerIn {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(0);
   }
 }
 

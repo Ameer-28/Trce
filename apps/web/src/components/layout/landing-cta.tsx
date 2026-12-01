@@ -16,7 +16,7 @@ export function LandingCtaButton({ className }: LandingCtaButtonProps) {
   const { user, isLoading: isUserLoading } = useMe();
 
   const defaultClasses =
-    'w-full sm:w-auto inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-[#061716] px-5 py-3.5 text-xs font-extrabold tracking-wider uppercase text-white shadow-md shadow-[#061716]/25 hover:bg-[#0a2321] transition-all focus-visible:ring-2 focus-visible:ring-[#061716] focus:outline-hidden';
+    'w-full sm:w-auto inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-[#061716] px-5 py-3.5 text-xs font-extrabold tracking-wider uppercase text-white shadow-md shadow-[#061716]/25 hover:bg-[#0a2321] transition-colors focus-visible:ring-2 focus-visible:ring-[#061716] focus:outline-hidden';
 
   if (isSessionLoading || (Boolean(session) && isUserLoading)) {
     return <div className="w-48 h-12 rounded-2xl bg-[#0F766E]/20 animate-pulse" />;

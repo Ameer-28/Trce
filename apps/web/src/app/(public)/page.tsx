@@ -57,7 +57,7 @@ export default function HomePage() {
               <LandingCtaButton />
               <Link
                 href="/explore"
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-[#0F766E] hover:bg-[#0B5B55] px-5 py-3.5 text-xs font-bold tracking-wider uppercase text-white shadow-md shadow-[#0F766E]/20 transition-all"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-[#0F766E] hover:bg-[#0B5B55] px-5 py-3.5 text-xs font-bold tracking-wider uppercase text-white shadow-md shadow-[#0F766E]/20 transition-colors"
               >
                 <span>Jelajah Sirkularitas</span>
                 <ArrowRight className="h-4 w-4 shrink-0" />
@@ -72,7 +72,7 @@ export default function HomePage() {
         <div className="max-w-[1520px] mx-auto px-4 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
             {/* Category 1: Selulosa Murni */}
-            <div className="flex flex-col justify-between p-7 rounded-3xl bg-white/10 border border-white/18 hover:bg-white/14 hover:border-[#FF7A4D]/60 transition-all shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_16px_36px_-10px_rgba(3,13,12,0.42)] group">
+            <div className="flex flex-col justify-between p-7 rounded-3xl bg-white/10 border border-white/18 hover:bg-white/14 hover:border-[#FF7A4D]/60 transition-colors shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_16px_36px_-10px_rgba(3,13,12,0.42)] group">
               <div>
                 <div className="flex items-center justify-between text-[#FF7A4D] text-xs font-mono">
                   <span>01.</span>
@@ -103,7 +103,7 @@ export default function HomePage() {
             </div>
 
             {/* Category 2: Sintetis Murni */}
-            <div className="flex flex-col justify-between p-7 rounded-3xl bg-white/10 border border-white/18 hover:bg-white/14 hover:border-[#FF7A4D]/60 transition-all shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_16px_36px_-10px_rgba(3,13,12,0.42)] group">
+            <div className="flex flex-col justify-between p-7 rounded-3xl bg-white/10 border border-white/18 hover:bg-white/14 hover:border-[#FF7A4D]/60 transition-colors shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_16px_36px_-10px_rgba(3,13,12,0.42)] group">
               <div>
                 <div className="flex items-center justify-between text-[#FF7A4D] text-xs font-mono">
                   <span>02.</span>
@@ -134,7 +134,7 @@ export default function HomePage() {
             </div>
 
             {/* Category 3: Serat Campuran */}
-            <div className="flex flex-col justify-between p-7 rounded-3xl bg-white/10 border border-white/18 hover:bg-white/14 hover:border-[#FF7A4D]/60 transition-all shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_16px_36px_-10px_rgba(3,13,12,0.42)] group">
+            <div className="flex flex-col justify-between p-7 rounded-3xl bg-white/10 border border-white/18 hover:bg-white/14 hover:border-[#FF7A4D]/60 transition-colors shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_16px_36px_-10px_rgba(3,13,12,0.42)] group">
               <div>
                 <div className="flex items-center justify-between text-[#FF7A4D] text-xs font-mono">
                   <span>03.</span>
@@ -201,14 +201,14 @@ export default function HomePage() {
               <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
                 <Link
                   href="/g/TR-2K9M4P7V"
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#061716] text-white px-7 py-3.5 text-xs font-bold tracking-widest uppercase hover:bg-[#0a2321] shadow-md shadow-[#061716]/20 transition-all"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#061716] text-white px-7 py-3.5 text-xs font-bold tracking-widest uppercase hover:bg-[#0a2321] shadow-md shadow-[#061716]/20 transition-colors"
                 >
                   <FileText className="h-4 w-4 text-[#FF7A4D]" />
                   <span>Buka Kartu Publik (TR-2K9M4P7V)</span>
                 </Link>
                 <Link
                   href="/drop-points"
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0F766E] hover:bg-[#0B5B55] px-6 py-3.5 text-xs font-bold tracking-widest uppercase text-white shadow-md shadow-[#0F766E]/20 transition-all"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0F766E] hover:bg-[#0B5B55] px-6 py-3.5 text-xs font-bold tracking-widest uppercase text-white shadow-md shadow-[#0F766E]/20 transition-colors"
                 >
                   <MapPin className="h-4 w-4" />
                   <span>Peta 12 Titik Kumpul</span>
@@ -402,7 +402,7 @@ export default function HomePage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 xl:gap-8">
             {/* Akun 1: Consumer Rina */}
-            <div className="trce-glass rounded-3xl p-7 flex flex-col justify-between hover:border-[#0F766E]/45 transition-all">
+            <div className="trce-glass rounded-3xl p-7 flex flex-col justify-between hover:border-[#0F766E]/45 transition-colors">
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#061716] text-white text-xs font-bold uppercase tracking-wider">
@@ -463,7 +463,7 @@ export default function HomePage() {
             </div>
 
             {/* Akun 2: Collector Pak Dedi */}
-            <div className="trce-glass rounded-3xl p-7 flex flex-col justify-between hover:border-[#0F766E]/45 transition-all">
+            <div className="trce-glass rounded-3xl p-7 flex flex-col justify-between hover:border-[#0F766E]/45 transition-colors">
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#061716] text-white text-xs font-bold uppercase tracking-wider">
@@ -542,7 +542,7 @@ export default function HomePage() {
             </div>
 
             {/* Akun 3: Admin Platform */}
-            <div className="trce-glass rounded-3xl p-7 flex flex-col justify-between hover:border-[#0F766E]/45 transition-all">
+            <div className="trce-glass rounded-3xl p-7 flex flex-col justify-between hover:border-[#0F766E]/45 transition-colors">
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#061716] text-white text-xs font-bold uppercase tracking-wider">

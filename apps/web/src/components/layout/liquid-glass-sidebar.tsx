@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import '@/styles/liquid-glass-sidebar.css';
 import { useCallback, useId, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import {
   LiquidGlassSidebarBrand,

@@ -3,10 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./enums": "./src/enums.ts",
+    "./labels": "./src/labels.ts",
+    "./domain/*": "./src/domain/*.ts",
+    "./schemas": "./src/schemas/index.ts",
+    "./schemas/b2b": "./src/schemas/b2b.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

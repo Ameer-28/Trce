@@ -3,7 +3,7 @@
 import * as React from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
-import { createClient } from '@/lib/supabase/client';
+import { hasSupabaseAuthCookie } from '@/lib/supabase/has-auth-cookie';
 import { getActiveMockRole, MOCK_USERS } from '@/lib/use-me';
 import { NAV_STACK_STORAGE_KEY } from '@/lib/breadcrumbs';
 
@@ -37,6 +37,7 @@ export function clearUserState(queryClient?: { clear: () => void }) {
  */
 export async function performSignOut(queryClient?: { clear: () => void }) {
   try {
+    const { createClient } = await import('@/lib/supabase/client');
     const supabase = createClient();
     await supabase.auth.signOut();
   } catch {
@@ -86,46 +87,65 @@ export function useSession(): UseSessionResult {
       return;
     }
 
-    // 2. Baca sesi nyata dari Supabase client
-    async function initSession() {
+    // 2. Muat Supabase client secara malas hanya jika cookie auth tersedia
+    let unsubscribe = () => {};
+    let hasSubscribed = false;
+
+    const attachSupabaseSession = async () => {
+      if (hasSubscribed || !mounted) return;
+      hasSubscribed = true;
       try {
+        const { createClient } = await import('@/lib/supabase/client');
+        if (!mounted) return;
         const supabase = createClient();
         const { data } = await supabase.auth.getSession();
         if (mounted) {
           setSession(data.session ?? null);
           setIsLoading(false);
         }
+
+        const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
+          if (mounted) {
+            setSession(newSession ?? null);
+            setIsLoading(false);
+          }
+
+          if (event === 'SIGNED_OUT') {
+            clearUserState(queryClient);
+          }
+        });
+        unsubscribe = () => listener.subscription.unsubscribe();
       } catch {
+        hasSubscribed = false;
         if (mounted) {
           setSession(null);
           setIsLoading(false);
         }
       }
+    };
+
+    if (hasSupabaseAuthCookie()) {
+      void attachSupabaseSession();
+      return () => {
+        mounted = false;
+        unsubscribe();
+      };
     }
 
-    initSession();
+    // Tamu anonim tanpa cookie auth: langsung selesai tanpa mengunduh SDK Supabase
+    setSession(null);
+    setIsLoading(false);
 
-    // 3. Pasang pendengar onAuthStateChange multi-tab
-    let unsubscribe = () => {};
-    try {
-      const supabase = createClient();
-      const { data } = supabase.auth.onAuthStateChange((event, newSession) => {
-        if (mounted) {
-          setSession(newSession ?? null);
-          setIsLoading(false);
-        }
-
-        if (event === 'SIGNED_OUT') {
-          clearUserState(queryClient);
-        }
-      });
-      unsubscribe = () => data.subscription.unsubscribe();
-    } catch {
-      // Abaikan jika auth client gagal dipasang
-    }
+    const handleWindowFocus = () => {
+      if (hasSupabaseAuthCookie()) {
+        void attachSupabaseSession();
+      }
+    };
+    window.addEventListener('focus', handleWindowFocus);
 
     return () => {
       mounted = false;
+      window.removeEventListener('focus', handleWindowFocus);
       unsubscribe();
     };
   }, [mockRole, queryClient]);

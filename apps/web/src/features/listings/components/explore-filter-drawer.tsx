@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import gsap from 'gsap';
 import { X } from 'lucide-react';
 import type {
   ExploreFacetCounts,
@@ -39,8 +38,6 @@ export function ExploreFilterDrawer({
   onChange,
   onResetAll,
 }: ExploreFilterDrawerProps) {
-  const panelRef = React.useRef<HTMLDivElement>(null);
-
   React.useEffect(() => {
     if (!isOpen) return;
 
@@ -63,20 +60,6 @@ export function ExploreFilterDrawer({
     };
   }, [isOpen, onClose]);
 
-  React.useLayoutEffect(() => {
-    const panel = panelRef.current;
-    if (!isOpen || !panel) return;
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(panel, { xPercent: 100 }, { xPercent: 0, duration: 0.28, ease: 'power3.out' });
-    }, panel);
-    return () => ctx.revert();
-  }, [isOpen]);
-
   if (!isOpen) return null;
 
   return (
@@ -84,7 +67,6 @@ export function ExploreFilterDrawer({
       role="dialog"
       aria-modal="true"
       aria-label="Filter dan urutkan pakaian"
-      data-lenis-prevent
       className="fixed inset-0 z-50 flex justify-end"
     >
       <div
@@ -93,10 +75,7 @@ export function ExploreFilterDrawer({
         className="fixed inset-0 bg-[#061716]/50 backdrop-blur-xs"
       />
 
-      <div
-        ref={panelRef}
-        className="relative z-10 w-full max-w-sm sm:max-w-[400px] h-dvh max-h-dvh overflow-hidden trce-page-bg flex flex-col shadow-2xl border-l border-[#0F766E]/30 rounded-l-3xl"
-      >
+      <div className="trce-animate-drawer-in relative z-10 w-full max-w-sm sm:max-w-[400px] h-dvh max-h-dvh overflow-hidden trce-page-bg flex flex-col shadow-2xl border-l border-[#0F766E]/30 rounded-l-3xl">
         <div className="px-5 py-4 border-b border-[#0F766E]/25 flex items-center justify-between gap-2 trce-glass-header shrink-0">
           <h2 className="text-sm font-black uppercase tracking-wider text-[#061716]">
             Filter &amp; Urutkan
@@ -121,7 +100,6 @@ export function ExploreFilterDrawer({
         </div>
 
         <div
-          data-lenis-prevent
           data-testid="explore-filter-scroll-body"
           className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-4 space-y-5"
         >

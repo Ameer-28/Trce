@@ -118,7 +118,7 @@ export function LandingCatalogSection() {
           <div
             key={item.id}
             data-testid="landing-catalog-card"
-            className="group trce-glass p-5 rounded-3xl flex flex-col justify-between hover:-translate-y-1 hover:border-[#0F766E]/35 transition-all"
+            className="group trce-glass p-5 rounded-3xl flex flex-col justify-between hover:-translate-y-1 hover:border-[#0F766E]/35 transition-[transform,border-color]"
           >
             <div>
               <Link

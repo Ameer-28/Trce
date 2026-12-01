@@ -1,5 +1,3 @@
-import { randomBytes } from 'node:crypto';
-
 /**
  * Alfabet Crockford Base32 (32 karakter, tanpa I, L, O, U).
  */
@@ -22,7 +20,9 @@ export const PUBLIC_CODE_REGEX = /^TR-[0-9A-HJKMNP-TV-Z]{8}$/;
  * @returns String kode publik dengan format `TR-XXXXXXXX`
  */
 export function generatePublicCode(): string {
-  const bytes = randomBytes(5); // 5 bytes = 40 bits
+  // Use standard Web Crypto CSPRNG (available in Node.js 24 & browsers) so client bundles never pull node:crypto polyfills.
+  const bytes = new Uint8Array(5); // 5 bytes = 40 bits
+  globalThis.crypto.getRandomValues(bytes);
   let num = 0n;
   for (const byte of bytes) {
     num = (num << 8n) | BigInt(byte);

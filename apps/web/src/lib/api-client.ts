@@ -1,5 +1,5 @@
-import { createClient as createBrowserClient } from '@/lib/supabase/client';
 import { env } from '@/lib/env';
+import { hasSupabaseAuthCookie } from '@/lib/supabase/has-auth-cookie';
 
 export interface ApiErrorResponse {
   error: {
@@ -35,11 +35,12 @@ export async function apiClient<T>(
     headers.set('Content-Type', 'application/json');
   }
 
-  // If token is provided directly, use it. Otherwise, on browser, attempt to fetch from Supabase.
+  // If token is provided directly, use it. Otherwise, on browser with an auth cookie, lazily load Supabase.
   if (token) {
     headers.set('Authorization', `Bearer ${token}`);
-  } else if (typeof window !== 'undefined') {
+  } else if (typeof window !== 'undefined' && hasSupabaseAuthCookie()) {
     try {
+      const { createClient: createBrowserClient } = await import('@/lib/supabase/client');
       const supabase = createBrowserClient();
       const {
         data: { session },
@@ -96,8 +97,9 @@ export async function downloadBlob(
 
   if (token) {
     headers.set('Authorization', `Bearer ${token}`);
-  } else if (typeof window !== 'undefined') {
+  } else if (typeof window !== 'undefined' && hasSupabaseAuthCookie()) {
     try {
+      const { createClient: createBrowserClient } = await import('@/lib/supabase/client');
       const supabase = createBrowserClient();
       const {
         data: { session },

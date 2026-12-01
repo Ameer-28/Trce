@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { UserRole } from '@trce/shared';
 import { apiClient } from '@/lib/api-client';
-import { createClient as createBrowserClient } from '@/lib/supabase/client';
+import { hasSupabaseAuthCookie } from '@/lib/supabase/has-auth-cookie';
 
 export interface UserProfile {
   id: string;
@@ -94,30 +94,60 @@ export function useMe() {
   const queryClient = useQueryClient();
   const mockRole = getActiveMockRole();
 
-  // Dengarkan perubahan state auth Supabase (login/logout/token refresh)
+  // Dengarkan perubahan state auth Supabase hanya ketika cookie sesi hadir (menghindari unduhan SDK pada halaman publik tamu)
   React.useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      const supabase = createBrowserClient();
-      const {
-        data: { subscription },
-      } = supabase.auth.onAuthStateChange((event) => {
-        if (event === 'SIGNED_OUT') {
-          queryClient.setQueryData(['me', null], null);
-          return;
-        }
-        // Ignore INITIAL_SESSION so mounting pages on sidebar clicks does not storm-invalidate ['me'].
-        if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
-          queryClient.invalidateQueries({ queryKey: ['me'] });
-        }
-      });
+    if (typeof window === 'undefined' || mockRole) return;
+    let mounted = true;
+    let unsubscribe = () => {};
+    let hasSubscribed = false;
+
+    const attachAuthListener = async () => {
+      if (hasSubscribed || !mounted) return;
+      hasSubscribed = true;
+      try {
+        const { createClient: createBrowserClient } = await import('@/lib/supabase/client');
+        if (!mounted) return;
+        const supabase = createBrowserClient();
+        const {
+          data: { subscription },
+        } = supabase.auth.onAuthStateChange((event) => {
+          if (event === 'SIGNED_OUT') {
+            queryClient.setQueryData(['me', null], null);
+            return;
+          }
+          // Ignore INITIAL_SESSION so mounting pages on sidebar clicks does not storm-invalidate ['me'].
+          if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+            queryClient.invalidateQueries({ queryKey: ['me'] });
+          }
+        });
+        unsubscribe = () => subscription.unsubscribe();
+      } catch {
+        hasSubscribed = false;
+      }
+    };
+
+    if (hasSupabaseAuthCookie()) {
+      void attachAuthListener();
       return () => {
-        subscription.unsubscribe();
+        mounted = false;
+        unsubscribe();
       };
-    } catch {
-      // Abaikan jika client gagal dibuat
     }
-  }, [queryClient]);
+
+    const handleWindowFocus = () => {
+      if (hasSupabaseAuthCookie()) {
+        void attachAuthListener();
+        void queryClient.invalidateQueries({ queryKey: ['me'] });
+      }
+    };
+    window.addEventListener('focus', handleWindowFocus);
+
+    return () => {
+      mounted = false;
+      window.removeEventListener('focus', handleWindowFocus);
+      unsubscribe();
+    };
+  }, [mockRole, queryClient]);
 
   const query = useQuery<UserProfile | null>({
     queryKey: ['me', mockRole],
@@ -127,12 +157,13 @@ export function useMe() {
         return MOCK_USERS[mockRole];
       }
 
-      if (typeof window === 'undefined') {
+      if (typeof window === 'undefined' || !hasSupabaseAuthCookie()) {
         return null;
       }
 
-      // 2. Ambil sesi browser aktif
+      // 2. Ambil sesi browser aktif secara malas saat cookie auth terdeteksi
       try {
+        const { createClient: createBrowserClient } = await import('@/lib/supabase/client');
         const supabase = createBrowserClient();
         const {
           data: { session },

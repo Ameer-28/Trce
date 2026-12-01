@@ -61,15 +61,13 @@ export function SiteHeaderMobileMenu({
   onClose,
 }: SiteHeaderMobileMenuProps) {
   const pathname = usePathname();
-  const containerRef = React.useRef<HTMLDivElement>(null);
-  const { shouldRender } = useStaggeredMenu({ isOpen, onClose, containerRef });
+  const { shouldRender, isVisible } = useStaggeredMenu({ isOpen, onClose });
 
   if (!shouldRender) return null;
   const theme = isDark ? MENU_THEME.dark : MENU_THEME.light;
 
   return (
     <div
-      ref={containerRef}
       role="dialog"
       aria-modal="true"
       aria-label="Menu navigasi utama"
@@ -78,7 +76,9 @@ export function SiteHeaderMobileMenu({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="fixed inset-0 bg-[#061716]/45 backdrop-blur-xs"
+        className={`fixed inset-0 bg-[#061716]/45 backdrop-blur-xs transition-opacity duration-200 ${
+          isVisible ? 'opacity-100' : 'opacity-0'
+        }`}
       />
 
       <div
@@ -86,14 +86,21 @@ export function SiteHeaderMobileMenu({
         className="fixed top-0 right-0 bottom-0 w-full sm:max-w-[440px] pointer-events-none overflow-hidden"
       >
         {PRELAYER_CLASSES.map((bgClass, idx) => (
-          <div key={idx} className={`sm-prelayer absolute inset-0 ${bgClass}`} />
+          <div
+            key={idx}
+            className={`sm-prelayer absolute inset-0 transition-transform duration-300 ease-out ${bgClass} ${
+              isVisible ? 'translate-x-0' : 'translate-x-full'
+            }`}
+            style={{ transitionDelay: `${idx * 45}ms` }}
+          />
         ))}
       </div>
 
       <nav
         aria-label="Navigasi seluler Trce"
-        data-lenis-prevent
-        className={`sm-panel relative z-10 ml-auto h-full w-full sm:max-w-[440px] px-6 py-6 flex flex-col justify-between overflow-y-auto overscroll-contain shadow-2xl ${theme.panel}`}
+        className={`sm-panel relative z-10 ml-auto h-full w-full sm:max-w-[440px] px-6 py-6 flex flex-col justify-between overflow-y-auto overscroll-contain shadow-2xl transition-transform duration-300 ease-out ${
+          isVisible ? 'translate-x-0 delay-75' : 'translate-x-full delay-0'
+        } ${theme.panel}`}
       >
         <div className="space-y-6">
           <div className={`flex items-center justify-between pb-4 border-b ${theme.border}`}>
@@ -133,9 +140,10 @@ export function SiteHeaderMobileMenu({
                     href={item.href}
                     aria-current={isActive ? 'page' : undefined}
                     onClick={onClose}
-                    className={`sm-item-inner group flex items-baseline justify-between gap-4 py-1.5 transition-colors ${
-                      isActive ? theme.activeLink : theme.link
-                    }`}
+                    className={`sm-item-inner group flex items-baseline justify-between gap-4 py-1.5 transition-[transform,opacity,color] duration-300 ease-out ${
+                      isVisible ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+                    } ${isActive ? theme.activeLink : theme.link}`}
+                    style={isVisible ? { transitionDelay: `${110 + idx * 35}ms` } : undefined}
                   >
                     <span className="flex items-baseline gap-3">
                       <span className={`font-mono text-xs font-bold ${theme.indexNum}`}>
@@ -146,7 +154,7 @@ export function SiteHeaderMobileMenu({
                       </span>
                     </span>
                     <ArrowUpRight
-                      className="w-5 h-5 opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+                      className="w-5 h-5 opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-[transform,opacity] shrink-0"
                       aria-hidden="true"
                     />
                   </Link>

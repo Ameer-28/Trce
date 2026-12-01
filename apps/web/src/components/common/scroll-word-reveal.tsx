@@ -1,12 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 export interface ScrollWordRevealProps {
   /** Teks lengkap yang akan dianimasikan per kata saat discroll */
@@ -22,9 +16,9 @@ export interface ScrollWordRevealProps {
 }
 
 /**
- * Komponen animasi judul berbasis GSAP + ScrollTrigger.
- * Memunculkan teks kata-demi-kata (word reveal) saat elemen memasuki viewport scroll.
- * Otomatis terdegradasi ke teks statis jika prefers-reduced-motion aktif atau saat SSR.
+ * Komponen animasi judul berbasis IntersectionObserver + CSS GPU-composited (`transform`, `opacity`).
+ * Memunculkan teks kata-demi-kata saat elemen memasuki viewport scroll tanpa membebani main thread
+ * atau menggunakan animasi `filter` non-composited. Otomatis statis pada SSR & `prefers-reduced-motion`.
  */
 export function ScrollWordReveal({
   text,
@@ -34,6 +28,7 @@ export function ScrollWordReveal({
   highlightClassName = 'text-lime-400',
 }: ScrollWordRevealProps) {
   const containerRef = React.useRef<HTMLHeadingElement>(null);
+  const [isVisible, setIsVisible] = React.useState(true);
 
   const words = React.useMemo(() => {
     return text.trim().split(/\s+/);
@@ -53,53 +48,36 @@ export function ScrollWordReveal({
     const el = containerRef.current;
     if (!el || typeof window === 'undefined') return;
 
-    const wordEls = el.querySelectorAll<HTMLSpanElement>('.reveal-word');
-    if (wordEls.length === 0) return;
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
-      gsap.set(wordEls, { opacity: 1, y: 0, filter: 'none' });
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      typeof IntersectionObserver === 'undefined'
+    ) {
+      setIsVisible(true);
       return;
     }
 
-    const ctx = gsap.context(() => {
-      const rect = el.getBoundingClientRect();
-      const isInInitialViewport = rect.top < window.innerHeight * 0.9;
+    const rect = el.getBoundingClientRect();
+    // Keep above-the-fold headings immediately visible so LCP is never delayed.
+    if (rect.top < window.innerHeight * 0.9) {
+      setIsVisible(true);
+      return;
+    }
 
-      if (isInInitialViewport) {
-        gsap.fromTo(
-          wordEls,
-          { opacity: 1, y: 8 },
-          { opacity: 1, y: 0, filter: 'none', stagger: 0.035, duration: 0.4, ease: 'power2.out' },
-        );
-        return;
-      }
+    setIsVisible(false);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '0px 0px -10% 0px', threshold: 0.1 },
+    );
 
-      gsap.fromTo(
-        wordEls,
-        {
-          opacity: 0,
-          y: 12,
-          filter: 'blur(2px)',
-        },
-        {
-          opacity: 1,
-          y: 0,
-          filter: 'none',
-          stagger: 0.045,
-          duration: 0.55,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 88%',
-            end: 'bottom 60%',
-            toggleActions: 'play none none reverse',
-          },
-        },
-      );
-    }, el);
-
-    return () => ctx.revert();
+    observer.observe(el);
+    return () => observer.disconnect();
   }, [words]);
 
   return (
@@ -110,9 +88,10 @@ export function ScrollWordReveal({
         return (
           <React.Fragment key={`${word}-${idx}`}>
             <span
-              className={`reveal-word inline-block mr-[0.28em] will-change-transform ${
-                isHighlight ? highlightClassName : ''
-              }`}
+              className={`reveal-word inline-block mr-[0.28em] transition-[transform,opacity] duration-500 ease-out ${
+                isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
+              } ${isHighlight ? highlightClassName : ''}`}
+              style={isVisible ? { transitionDelay: `${idx * 35}ms` } : undefined}
             >
               {word}
             </span>{' '}

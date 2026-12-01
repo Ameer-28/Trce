@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import '@/styles/liquid-glass-sign-in.css';
 import {
   ArrowLeft,
   CheckCircle2,

@@ -80,7 +80,7 @@ export function SiteHeaderSearch({
       }
       className={`${
         isMobile ? 'flex w-full' : 'hidden lg:flex w-60 xl:w-72'
-      } items-center rounded-2xl border transition-all backdrop-blur-md ${
+      } items-center rounded-2xl border transition-colors backdrop-blur-md ${
         isDark
           ? 'bg-white/10 border-white/20 text-white focus-within:border-[#0F766E]/35'
           : 'bg-white/70 border-[#0F766E]/30 text-[#061716] focus-within:bg-white/95 focus-within:border-[#061716]'
