@@ -38,7 +38,7 @@ export default function HomePage() {
                 className="text-3xl sm:text-5xl lg:text-[42px] xl:text-[45px] 2xl:text-[52px] font-black tracking-tight text-[#061716] uppercase leading-[1.08]"
                 text="Kartu Pakaian Digital Sirkularitas Tekstil."
                 highlightPhrase="Sirkularitas Tekstil."
-                highlightClassName="text-[#061716] underline decoration-white decoration-4 underline-offset-4"
+                highlightClassName="text-[#061716] underline decoration-[#0F766E] decoration-4 underline-offset-4"
               />
 
               <p className="text-sm sm:text-base text-[#3D5451] leading-relaxed font-normal max-w-md">
@@ -182,7 +182,7 @@ export default function HomePage() {
                 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#061716] uppercase leading-[1.08]"
                 text="Transparansi Digital Tanpa Kompromi Privasi."
                 highlightPhrase="Transparansi Digital"
-                highlightClassName="text-[#061716] underline decoration-white decoration-4 underline-offset-4"
+                highlightClassName="text-[#061716] underline decoration-[#0F766E] decoration-4 underline-offset-4"
               />
 
               <p className="text-sm sm:text-base text-[#3D5451] leading-relaxed font-normal">
@@ -371,7 +371,7 @@ export default function HomePage() {
                 className="text-2xl sm:text-3xl font-black text-[#061716] tracking-tight uppercase"
                 text="Akun Demo & Skenario Pengujian Siap Pakai"
                 highlightPhrase="Siap Pakai"
-                highlightClassName="text-[#061716] underline decoration-white decoration-4 underline-offset-4"
+                highlightClassName="text-[#061716] underline decoration-[#0F766E] decoration-4 underline-offset-4"
               />
               <p className="mt-2 text-xs sm:text-sm text-[#3D5451] max-w-2xl">
                 Database telah di-seed dengan <strong>36 pakaian lengkap</strong> (seluruh kelas
